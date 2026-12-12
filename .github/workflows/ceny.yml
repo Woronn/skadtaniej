@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Pobierz ceny z Travelpayouts
+        continue-on-error: true   # bez tokena strona i tak się opublikuje (z cenami przykładowymi)
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
           TP_MARKER: ${{ vars.TP_MARKER }}
@@ -35,7 +36,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png _site/
-          cp data/prices.json _site/data/
+          if [ -f data/prices.json ]; then cp data/prices.json _site/data/; fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
