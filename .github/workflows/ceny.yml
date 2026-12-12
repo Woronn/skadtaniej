@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png _site/
-          if [ -f data/prices.json ]; then cp data/prices.json _site/data/; fi
+          cp data/*.json _site/data/ 2>/dev/null || true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

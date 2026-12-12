@@ -620,7 +620,7 @@ $("oc").value=oc;
 const syncStay=()=>{$("stay").hidden=document.querySelector("input[name=trip]:checked").value!="rt"};
 syncStay();setCountry(oc,restored);
 
-$("oc").addEventListener("change",e=>{e.stopPropagation();setCountry($("oc").value);soon()});
+$("oc").addEventListener("change",e=>{e.stopPropagation();if(LIVE&&LIVE.idx){loadCountry($("oc").value).then(ok=>{if(ok)search()});return}setCountry($("oc").value);soon()});
 $("near").addEventListener("change",e=>{e.stopPropagation();const r=nearList();r.forEach(a=>sel.add(a.c));
   for(const c of[...sel]){const a=BY[c];if(a.k!=oc&&!extra.has(c)&&!r.includes(a))sel.delete(c)}chips();drawMap();soon()});
 $("addap").addEventListener("change",e=>{e.stopPropagation();const m=$("addap").value.match(/\(([A-Z]{3})\)/);
@@ -699,19 +699,48 @@ async function query(qs){
   if(LIVE.data)return localQuery(qs);
   return await(await fetch("api/search?"+qs,{cache:"no-store"})).json();
 }
+async function getJSON(u){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)return await r.json()}catch(_){}return null}
+function setupStatic(data,cc){
+  const pl=data.places,orig=[...new Set([...data.ow.map(x=>x[0]),...data.rt.map(x=>x[0])])];
+  const ap=c=>{const b=BY[c],x=pl[c];if(b)return b;return{c,n:x?x[0]:c,k:x?x[1]:"",lat:x?x[2]:null,lon:x?x[3]:null}};
+  orig.sort((a,b)=>(ap(a).k!=cc)-(ap(b).k!=cc)||ap(a).n.localeCompare(ap(b).n,"pl"));
+  LIVE={idx:LIVE&&LIVE.idx,data,ap,origins:orig,airports:Object.entries(pl).map(([c,x])=>({c,n:(BY[c]||{}).n||x[0],city:(BY[c]||{}).n||x[0],country:cname(x[1]),cc:x[1]}))};
+  oc=cc;
+}
+function fillDest(){
+  const cs=[...new Set(LIVE.airports.map(a=>a.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pl"));
+  $("dlist").innerHTML=`<option value="Gdziekolwiek"></option>`+cs.map(c=>`<option value="${esc(c)} – cały kraj"></option>`).join("")+LIVE.airports.map(a=>`<option value="${esc(a.city||a.n)} (${esc(a.c)}), ${esc(a.country)}"></option>`).join("");
+}
+function staticTexts(){
+  $("fnote").textContent="Ceny pochodzą z ostatnich wyszukiwań w serwisach partnerskich i odświeżają się co kilka godzin. Ostateczną cenę zawsze zobaczysz u partnera przed zakupem. Strona może otrzymać prowizję od rezerwacji – Ty nie płacisz więcej.";
+  $("near").closest(".two").hidden=true;
+}
+async function loadCountry(cc,keepSel){
+  $("status").textContent="Ładuję ceny…";
+  const data=await getJSON(`data/${cc}.json`);
+  if(!data||!data.places){$("status").textContent="Nie udało się wczytać cen dla tego kraju.";return false}
+  setupStatic(data,cc);$("oc").value=cc;
+  const vo=LIVE.origins,keep=keepSel?[...sel].filter(c=>vo.includes(c)):[];
+  sel=new Set(keep.length?keep:vo.filter(c=>LIVE.ap(c).k==cc));if(!sel.size)sel=new Set(vo);extra.clear();
+  fillDest();liveBanner();chips();drawMap();return true;
+}
 async function initLive(){
   if(location.protocol=="file:")return;
-  let data=null;
-  try{$("status").textContent="Ładuję ceny…";const r=await fetch("data/prices.json",{cache:"no-cache"});if(r.ok)data=await r.json()}catch(_){}
+  $("status").textContent="Ładuję ceny…";
+  const idx=await getJSON("data/index.json");
+  if(idx&&idx.countries&&Object.keys(idx.countries).length){
+    const list=Object.keys(idx.countries).sort((a,b)=>cname(a).localeCompare(cname(b),"pl"));
+    const want=new URLSearchParams(location.search).get("kraj")||oc;
+    LIVE={idx};
+    $("oc").innerHTML=list.map(k=>`<option value="${esc(k)}">${esc(cname(k))} (${idx.countries[k].airports} lotn.)</option>`).join("");
+    staticTexts();document.title="SkądTaniej – najtańsze loty z całej Europy";
+    if(await loadCountry(idx.countries[want]?want:(idx.countries.PL?"PL":list[0]),true))return;
+    LIVE=null;return;
+  }
+  const data=await getJSON("data/prices.json");
   if(data&&data.places){
-    const pl=data.places,orig=[...new Set([...data.ow.map(x=>x[0]),...data.rt.map(x=>x[0])])];
-    const ap=c=>{const b=BY[c],x=pl[c];if(b)return b;return{c,n:x?x[0]:c,k:x?x[1]:"",lat:x?x[2]:null,lon:x?x[3]:null}};
-    orig.sort((a,b)=>(ap(a).k!="PL")-(ap(b).k!="PL")||ap(a).n.localeCompare(ap(b).n,"pl"));
-    LIVE={data,ap,origins:orig,airports:Object.entries(pl).map(([c,x])=>({c,n:(BY[c]||{}).n||x[0],city:(BY[c]||{}).n||x[0],country:cname(x[1]),cc:x[1]}))};
-    $("h1").textContent="Najtańsze loty z całej Polski, w dowolne miejsce świata";
-    $("fnote").textContent="Ceny pochodzą z ostatnich wyszukiwań w serwisach partnerskich i odświeżają się co kilka godzin. Ostateczną cenę zawsze zobaczysz u partnera przed zakupem. Strona może otrzymać prowizję od rezerwacji – Ty nie płacisz więcej.";
+    setupStatic(data,"PL");staticTexts();
     $("oc").innerHTML=`<option value="PL">Polska i okolice</option>`;
-    $("near").closest(".two").hidden=true;
   }else{
     try{const r=await fetch("api/meta",{cache:"no-store"});if(!r.ok)return;const m=await r.json();if(!m||!m.airports)return;LIVE=m}catch(_){return}
     LIVE.ap=c=>BY[c]||{c,n:c,k:"PL",lat:null,lon:null};
@@ -725,9 +754,7 @@ async function initLive(){
   liveBanner();oc="PL";
   const vo=visibleOrigins().map(a=>a.c),keep=[...sel].filter(c=>vo.includes(c));
   sel=new Set(keep.length?keep:vo.filter(c=>LIVE.ap(c).k=="PL"));extra.clear();
-  const cs=[...new Set(LIVE.airports.map(a=>a.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pl"));
-  $("dlist").innerHTML=`<option value="Gdziekolwiek"></option>`+cs.map(c=>`<option value="${esc(c)} – cały kraj"></option>`).join("")+LIVE.airports.map(a=>`<option value="${esc(a.city||a.n)} (${esc(a.c)}), ${esc(a.country)}"></option>`).join("");
-  chips();drawMap();
+  fillDest();chips();drawMap();
 }
 async function liveSearch(f){
   const os=[...sel],dv=(f.dest||"").trim();let dests="ANY",any=1;
@@ -758,7 +785,7 @@ async function liveSearch(f){
 let postItems=[],postSel=0;
 const plain=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/Ł/g,"L");
 function dealUrl(it){const n=Math.round((it.b-it.a)/864e5),base=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)?location.origin+location.pathname:"https://woronn.github.io/skadtaniej/";
-  return base+"?"+new URLSearchParams({skad:it.o.c,dokad:it.d.c,od:iso(it.a),noce:n})}
+  return base+"?"+new URLSearchParams({kraj:oc,skad:it.o.c,dokad:it.d.c,od:iso(it.a),noce:n})}
 function renderPost(items){
   const sc=it=>it.p/Math.pow(Math.max(300,it.o.lat!=null&&it.d.lat!=null?km(it.o,it.d):800),.75);
   postItems=[...items].sort((x,y)=>sc(x)-sc(y)).slice(0,3);postSel=0;
