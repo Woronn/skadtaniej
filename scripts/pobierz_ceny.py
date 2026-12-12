@@ -21,7 +21,7 @@ API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 DANE = "https://api.travelpayouts.com/data/en/"
 
 TOKEN = os.environ.get("TP_TOKEN", "").strip()
-MARKER = os.environ.get("TP_MARKER", "").strip()
+MARKER = os.environ.get("TP_MARKER", "").strip() or "616236"  # Twój numer partnera Travelpayouts
 WYJSCIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "prices.json")
 
 
