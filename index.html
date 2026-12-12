@@ -116,7 +116,7 @@ details.aps[open] summary::after{content:"Zwiń"}
  <div class="wrap">
   <div class="nav">
    <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M7 18.5l18-7-3.2 8.6-4.6-2.1-3.4 4.4-.6-5.5z" fill="#1559d6"/></svg>SkądTaniej</a>
-   <nav aria-label="Menu"><a href="#okazje">Okazje</a><a href="#jak">Jak to działa</a><a class="cta" href="#szukaj">Szukaj lotu</a></nav>
+   <nav aria-label="Menu"><a href="#okazje">Okazje</a><a href="#okazja-dnia">Okazja dnia</a><a href="#jak">Jak to działa</a><a class="cta" href="#szukaj">Szukaj lotu</a></nav>
   </div>
   <div class="intro">
    <h1 id="h1">Najtańszy lot z całego kraju, w dowolne miejsce świata</h1>
@@ -251,6 +251,43 @@ details.aps[open] summary::after{content:"Zwiń"}
 .step h3{font-size:22px;margin-bottom:6px}
 .step p{margin:0;color:var(--mut)}
 </style>
+<style>
+.post{padding:20px 0 30px;scroll-margin-top:12px}
+.post h2{font-size:clamp(30px,4.4vw,44px)}
+.post>.wrap>p{color:var(--mut);margin:8px 0 18px;max-width:64ch}
+.pgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+#pcv{width:100%;height:auto;border-radius:16px;box-shadow:0 10px 30px #0a254d26;display:block;max-width:420px}
+.popts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.popts button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;text-align:start}
+.popts button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#ptxt{width:100%;min-height:240px;font:15px/1.5 Figtree,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);resize:vertical}
+.pbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pbtn button{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--sky);background:var(--card);color:var(--sky);font-weight:700;cursor:pointer;font-size:15px}
+.pbtn button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+#pmsg{color:var(--mut);font-size:14px;min-height:1.4em;margin-top:8px}
+</style>
+<section class="post" id="okazja-dnia">
+ <div class="wrap">
+  <h2>Okazja dnia – gotowy post</h2>
+  <p>Strona sama wybiera najlepsze okazje (najtaniej w stosunku do odległości) z najbliższych 8 tygodni. Wybierz jedną, udostępnij obrazek na Instagram lub Facebook i wklej tekst. Oferty odświeżają się same co kilka godzin.</p>
+  <div class="popts" id="popts"><span class="wait">Szukam okazji…</span></div>
+  <div class="pgrid">
+   <canvas id="pcv" width="1080" height="1350" aria-label="Obrazek posta z okazją"></canvas>
+   <div>
+    <label class="lbl" for="ptxt">Tekst posta</label>
+    <textarea id="ptxt" spellcheck="false"></textarea>
+    <div class="pbtn">
+     <button type="button" class="p" id="pshare">Udostępnij obrazek</button>
+     <button type="button" id="pcopy">Kopiuj tekst</button>
+     <button type="button" id="pdl">Pobierz obrazek</button>
+    </div>
+    <div id="pmsg" role="status"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="how" id="jak">
  <div class="wrap">
   <h2>Jak to działa</h2>
@@ -613,7 +650,7 @@ function deals(){
       try{const qs=new URLSearchParams({origins:os.join(","),dests:"ANY",d1:iso(s),d2:iso(add(s,nd-1)),smin:3,smax:7,rt:1,pax:1,ch:2});
         const js=await query(qs),seen=new Set();
         for(const r of js.results||[]){if(seen.has(r.d.c)||!r.back)continue;seen.add(r.d.c);
-          items.push({o:LIVE.ap(r.o.c),d:LIVE.ap(r.d.c),kn:r.d.country,p:r.p,a:parse(r.out.date),b:parse(r.back.date),live:1});if(items.length>=8)break}}catch(_){}
+          items.push({o:LIVE.ap(r.o.c),d:LIVE.ap(r.d.c),kn:r.d.country,p:r.p,a:parse(r.out.date),b:parse(r.back.date),live:1});if(items.length>=30)break}}catch(_){}
     }else{
       const days=[];for(let i=0;i<nd+7;i++)days.push(add(s,i));
       const best={};
@@ -623,10 +660,10 @@ function deals(){
           const pi=o.i*1024+d.i,pb=d.i*1024+o.i,back=days.map(dt=>leg(pr,pb,0,dt,1));
           for(let i=0;i<nd;i++){const a=leg(p,pi,0,days[i],0);if(a==null)continue;
             for(let n=3;n<=7;n++){const b=back[i+n];if(b!=null&&(!best[d.c]||a+b<best[d.c].p))best[d.c]={o,d,p:a+b,a:days[i],b:days[i+n]}}}}}
-      items.push(...Object.values(best).sort((x,y)=>x.p-y.p).slice(0,8));
+      items.push(...Object.values(best).sort((x,y)=>x.p-y.p).slice(0,30));
     }
-    dealsItems=items;
-    box.innerHTML=items.length?items.map((it,i)=>`<button type="button" class="tile" data-i="${i}" style="background:${TCOL[i%TCOL.length]}">${TSVG}<span><span class="c">${esc(it.d.n)}</span><br><span class="k">${esc(it.kn||cname(it.d.k))}</span></span><span><span class="p"><small>od </small>${money(it.p)}</span><br><span class="w">${fmtD(it.a)} – ${fmtD(it.b)} · z ${esc(it.o.n)}</span></span></button>`).join("")
+    dealsItems=items;renderPost(items);
+    box.innerHTML=items.length?items.slice(0,8).map((it,i)=>`<button type="button" class="tile" data-i="${i}" style="background:${TCOL[i%TCOL.length]}">${TSVG}<span><span class="c">${esc(it.d.n)}</span><br><span class="k">${esc(it.kn||cname(it.d.k))}</span></span><span><span class="p"><small>od </small>${money(it.p)}</span><br><span class="w">${fmtD(it.a)} – ${fmtD(it.b)} · z ${esc(it.o.n)}</span></span></button>`).join("")
       :`<p class="wait">${LIVE&&!LIVE.fares?"Robot zbiera jeszcze ceny – okazje pojawią się za kilka minut.":"Brak okazji dla wybranych lotnisk."}</p>`;
   },80);
 }
@@ -717,7 +754,70 @@ async function liveSearch(f){
   try{localStorage.setItem("skadtaniej.v2",JSON.stringify({...f,oc,sel:[...sel],extra:[]}))}catch(_){}
   render();
 }
-initLive().then(()=>search());
+// ---- okazja dnia: obrazek + tekst do social mediów
+let postItems=[],postSel=0;
+const plain=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/Ł/g,"L");
+function dealUrl(it){const n=Math.round((it.b-it.a)/864e5),base=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)?location.origin+location.pathname:"https://woronn.github.io/skadtaniej/";
+  return base+"?"+new URLSearchParams({skad:it.o.c,dokad:it.d.c,od:iso(it.a),noce:n})}
+function renderPost(items){
+  const sc=it=>it.p/Math.pow(Math.max(300,it.o.lat!=null&&it.d.lat!=null?km(it.o,it.d):800),.75);
+  postItems=[...items].sort((x,y)=>sc(x)-sc(y)).slice(0,3);postSel=0;
+  if(!postItems.length){$("popts").innerHTML=`<span class="wait">Brak okazji dla wybranych lotnisk.</span>`;return}
+  $("popts").innerHTML=postItems.map((it,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==0}">${esc(it.o.n)} → ${esc(it.d.n)} · ${money(it.p)}</button>`).join("");
+  showPost();
+}
+async function showPost(){
+  const it=postItems[postSel];if(!it)return;
+  const n=Math.round((it.b-it.a)/864e5),kn=it.kn||cname(it.d.k),tag=plain(it.d.n).replace(/[^A-Za-z0-9]/g,"");
+  $("ptxt").value=`✈️ ${it.o.n} → ${it.d.n} (${kn}) za ${money(it.p)} w obie strony!\n\n📅 ${fmtD(it.a)} – ${fmtD(it.b)} (${n} ${nights(n)})\n💡 Cena z chwili publikacji – może się zmienić, nie zwlekaj.\n\n🔎 Sprawdź i zarezerwuj: ${dealUrl(it)}\n\n#tanieloty #okazje #podróże #${tag} #wakacje`;
+  try{await document.fonts.load("700 80px Outfit");await document.fonts.load("600 40px Figtree")}catch(_){}
+  drawCard(it,n,kn);
+}
+function drawCard(it,n,kn){
+  const c=$("pcv"),g=c.getContext("2d"),W=1080,H=1350;
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0b4cb8");gr.addColorStop(.6,"#3d8af0");gr.addColorStop(1,"#ffd2a6");
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(255,241,201,.9)";g.beginPath();g.arc(860,1080,120,0,7);g.fill();
+  g.fillStyle="rgba(255,255,255,.85)";for(const[x,y,rx,ry]of[[200,1180,320,70],[620,1250,420,80],[1000,1220,260,66]]){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()}
+  g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=6;g.setLineDash([4,22]);g.lineCap="round";g.beginPath();g.moveTo(450,250);g.bezierCurveTo(600,250,760,190,890,140);g.stroke();g.setLineDash([]);
+  g.save();g.translate(930,126);g.rotate(-.38);g.fillStyle="#fff";g.beginPath();g.ellipse(0,0,70,13,0,0,7);g.fill();
+  g.beginPath();g.moveTo(5,-8);g.lineTo(-22,-70);g.lineTo(-4,-70);g.lineTo(38,-8);g.fill();g.beginPath();g.moveTo(5,8);g.lineTo(-22,70);g.lineTo(-4,70);g.lineTo(38,8);g.fill();
+  g.beginPath();g.moveTo(-52,-6);g.lineTo(-70,-36);g.lineTo(-58,-36);g.lineTo(-36,-6);g.fill();g.restore();
+  const fit=(t,max,size,font)=>{let s=size;g.font=`700 ${s}px ${font}`;while(g.measureText(t).width>max&&s>30){s-=4;g.font=`700 ${s}px ${font}`}return s};
+  g.fillStyle="#fff";g.textBaseline="alphabetic";
+  g.font="700 44px Outfit,sans-serif";g.fillText("SkądTaniej",80,120);
+  g.font="600 40px Figtree,sans-serif";g.globalAlpha=.9;g.fillText("OKAZJA DNIA",80,250);g.globalAlpha=1;
+  fit(it.d.n,920,130,"Outfit,sans-serif");g.fillText(it.d.n,80,380);
+  g.font="500 46px Figtree,sans-serif";g.fillText(kn,80,450);
+  g.font="600 42px Figtree,sans-serif";g.fillText("Wylot: "+it.o.n,80,560);
+  g.fillText(`${fmtD(it.a)} – ${fmtD(it.b)} · ${n} ${nights(n)}`,80,620);
+  g.fillStyle="#ff5a3c";const pw=Math.min(920,fit(money(it.p),760,170,"Outfit,sans-serif")&&g.measureText(money(it.p)).width+80);
+  g.beginPath();g.roundRect(60,700,pw,210,36);g.fill();g.fillStyle="#fff";g.fillText(money(it.p),100,868);
+  g.font="600 38px Figtree,sans-serif";g.fillText("tam i z powrotem",80,970);
+  g.fillStyle="#0b2a5c";g.font="700 40px Figtree,sans-serif";const host=dealUrl(it).replace(/^https?:\/\//,"").split("?")[0].replace(/\/$/,"");g.fillText(host,80,1300);
+}
+$("popts").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;postSel=+b.dataset.i;[...$("popts").children].forEach((x,i)=>x.setAttribute("aria-pressed",i==postSel));showPost()});
+const pblob=()=>new Promise(r=>$("pcv").toBlob(r,"image/png"));
+const pname=()=>{const it=postItems[postSel];return`okazja-${it?plain(it.d.n).replace(/\s+/g,"-").toLowerCase():"dnia"}.png`};
+$("pcopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ptxt").value);$("pmsg").textContent="Tekst skopiowany – wklej go pod postem."}catch(_){$("ptxt").select();$("pmsg").textContent="Zaznaczyłem tekst – skopiuj go ręcznie."}});
+$("pshare").addEventListener("click",async()=>{try{const f=new File([await pblob()],pname(),{type:"image/png"});
+  try{await navigator.clipboard.writeText($("ptxt").value)}catch(_){}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:$("ptxt").value});$("pmsg").textContent="Gotowe. Tekst jest też w schowku – wklej go pod postem."}
+  else{$("pdl").click();$("pmsg").textContent="Ta przeglądarka nie udostępnia plików – pobrałem obrazek."}}catch(e){if(e&&e.name!="AbortError")$("pmsg").textContent="Nie udało się udostępnić. Użyj „Pobierz obrazek”."}});
+$("pdl").addEventListener("click",async()=>{try{const u=URL.createObjectURL(await pblob()),a=document.createElement("a");a.href=u;a.download=pname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(_){$("pmsg").textContent="Nie udało się pobrać obrazka."}});
+// ---- link z posta: ?skad=KRK&dokad=TFS&od=2027-01-09&noce=6
+function applyParams(){
+  const q=new URLSearchParams(location.search),t=q.get("dokad");if(!t)return false;
+  const z=q.get("skad"),od=q.get("od"),n=+q.get("noce");
+  if(z)sel.add(z);
+  $("ch").value="2";$("pax").value=1;
+  const a=LIVE?LIVE.airports.find(x=>x.c==t):BY[t];
+  $("dest").value=a?(LIVE?`${a.city||a.n} (${a.c}), ${a.country}`:`${a.n} (${a.c}), ${cname(a.k)}`):`(${t})`;
+  if(od&&parse(od)>=t0){$("d1").value=od;$("d2").value=od}
+  if(n>0){$("smin").value=n;$("smax").value=n;document.querySelector("input[value=rt]").checked=true}else document.querySelector("input[value=ow]").checked=true;
+  syncStay();chips();drawMap();return true;
+}
+initLive().then(()=>{const p=applyParams();search();if(p)setTimeout(()=>document.querySelector(".res").scrollIntoView(),900)});
 }
 
 </script>
