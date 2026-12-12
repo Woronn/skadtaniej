@@ -1,0 +1,57 @@
+name: Ceny i strona
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # co 6 godzin
+  workflow_dispatch:          # przycisk "Run workflow"
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  odswiez:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pobierz ceny z Travelpayouts
+        env:
+          TP_TOKEN: ${{ secrets.TP_TOKEN }}
+          TP_MARKER: ${{ vars.TP_MARKER }}
+        run: python3 scripts/pobierz_ceny.py
+
+      - name: Przygotuj stronę
+        run: |
+          mkdir -p _site/data
+          cp index.html manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png _site/
+          cp data/prices.json _site/data/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Podtrzymaj harmonogram (GitHub wyłącza go po 60 dniach bez zmian)
+        run: |
+          last=$(git log -1 --format=%ct); now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -ge 45 ]; then
+            git config user.name "skadtaniej-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            date -u > .ostatnie-odswiezenie
+            git add .ostatnie-odswiezenie
+            git commit -m "Podtrzymanie harmonogramu"
+            git push
+          fi
