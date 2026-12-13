@@ -585,7 +585,7 @@ function legTxt(L){
   return `${fmtD(L.date)}, ${hm(dep)}–${hm(arr)}`+(L.pl.via.length?` <span class="tag">przez ${L.pl.via.map(h=>h.c).join(", ")}</span>`:` <span class="tag">bezpośredni</span>`);
 }
 // ---- linki partnerskie (uzupełnij po wygenerowaniu linku w Travelpayouts: długi link tp.media/r?...&u=...)
-const AFF={hotel:"",kiwi:true,wl:""};  // wl: "https://loty.skadtaniej.pl" po uruchomieniu White Label  // kiwi:true po akceptacji programu Kiwi.com w Travelpayouts
+const AFF={hotel:"",kiwi:true,wl:"https://loty.skadtaniej.pl"};  // White Label: wl ustawione  // kiwi:true po akceptacji programu Kiwi.com w Travelpayouts
 function affWrap(tpl,url){if(!tpl)return url;try{const u=new URL(tpl);if(!u.searchParams.has("u"))return url;u.searchParams.set("u",url);return u.toString()}catch(_){return url}}
 function hotelA(r,f){
   if(!r||!r.d||!r.a)return"";
