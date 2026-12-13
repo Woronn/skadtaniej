@@ -56,9 +56,8 @@ button,input,select{font:inherit;color:inherit}
 .intro h1{font-size:clamp(38px,6.2vw,64px)}
 .intro p{font-size:clamp(17px,2vw,20px);margin:14px 0 0;opacity:.95;max-width:56ch}
 .sbox{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 24px 60px #001a4d40}
-.sbar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr) auto;gap:10px;align-items:end}
-@media(max-width:980px){.sbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sbar .go{grid-column:1/-1}}
-@media(max-width:520px){.sbar{grid-template-columns:minmax(0,1fr)}}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,.85fr) minmax(0,.85fr) auto;gap:10px;align-items:end}
+@media(max-width:1100px){.sbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sbar .go,.sbar .wide{grid-column:1/-1}}
 .fld label,.lbl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 5px}
 .fld input,.fld select{width:100%;font-size:16px;padding:11px 12px;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
 .fld input:focus,.fld select:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 25%,transparent)}
@@ -124,8 +123,9 @@ details.aps[open] summary::after{content:"Zwiń"}
   </div>
   <form class="sbox" id="form" autocomplete="off">
    <div class="sbar" id="szukaj">
-    <div class="fld"><label for="oc">Skąd</label><select id="oc"></select></div>
-    <div class="fld"><label for="dest">Dokąd</label><input id="dest" list="dlist" placeholder="Miasto, kraj albo Gdziekolwiek"></div>
+    <div class="fld"><label for="oc">Skąd: kraj</label><select id="oc"></select></div>
+    <div class="fld"><label for="oap">Lotnisko wylotu</label><select id="oap"></select></div>
+    <div class="fld wide"><label for="dest">Dokąd</label><input id="dest" list="dlist" placeholder="Miasto, kraj albo Gdziekolwiek"></div>
     <div class="fld"><label for="d1">Wylot od</label><input type="date" id="d1"></div>
     <div class="fld"><label for="d2">Wylot do</label><input type="date" id="d2"></div>
     <button class="go" type="submit">Szukaj najtaniej</button>
@@ -598,7 +598,16 @@ function drawMap(){
 function chips(){
   const vis=visibleOrigins();
   $("chips").innerHTML=vis.map(a=>`<button type="button" class="chip${a.k!=oc?" ex":""}" data-c="${a.c}" aria-pressed="${sel.has(a.c)}">${esc(a.n)}${a.k!=oc?" · "+esc(a.k):""}</button>`).join("");
+  syncOap();
 }
+function syncOap(){
+  const vis=visibleOrigins(),own=vis.filter(a=>a.k==oc),allOwn=own.length>0&&sel.size==own.length&&own.every(a=>sel.has(a.c));
+  const v=allOwn?"ALL":sel.size==1?[...sel][0]:"CUSTOM";
+  $("oap").innerHTML=`<option value="ALL">Wszystkie (${own.length})</option>`+(v=="CUSTOM"?`<option value="CUSTOM">Wybrane: ${sel.size}</option>`:"")+vis.map(a=>`<option value="${esc(a.c)}">${esc(a.n)} (${esc(a.c)})${a.k!=oc?" · "+esc(cname(a.k)):""}</option>`).join("");
+  $("oap").value=v;
+}
+$("oap").addEventListener("change",e=>{e.stopPropagation();const v=$("oap").value;if(v=="CUSTOM")return;
+  const vis=visibleOrigins();sel=new Set(v=="ALL"?vis.filter(a=>a.k==oc).map(a=>a.c):[v]);chips();drawMap();soon()});
 let tm;const soon=()=>{clearTimeout(tm);tm=setTimeout(search,200)};
 function setCountry(k,keep){oc=k;if(!keep){sel=new Set(CBY[k].list.map(a=>a.c));extra.clear()}chips();drawMap()}
 function toggle(c){sel.has(c)?sel.delete(c):sel.add(c);chips();drawMap();soon()}
@@ -732,7 +741,7 @@ async function initLive(){
     const list=Object.keys(idx.countries).sort((a,b)=>cname(a).localeCompare(cname(b),"pl"));
     const want=new URLSearchParams(location.search).get("kraj")||oc;
     LIVE={idx};
-    $("oc").innerHTML=list.map(k=>`<option value="${esc(k)}">${esc(cname(k))} (${idx.countries[k].airports} lotn.)</option>`).join("");
+    $("oc").innerHTML=list.map(k=>`<option value="${esc(k)}">${esc(cname(k))}</option>`).join("");
     staticTexts();document.title="SkądTaniej – najtańsze loty z całej Europy";
     if(await loadCountry(idx.countries[want]?want:(idx.countries.PL?"PL":list[0]),true))return;
     LIVE=null;return;
