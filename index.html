@@ -27,8 +27,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0a1320);--card:light-dark(#fff,#111d2c);--ink:light-dark(#0c1726,#e8eef6);--mut:light-dark(#5a6878,#9fb0c3);--line:light-dark(#dbe3ee,#24364b);--sky:light-dark(#1559d6,#3b7bf0);--pale:light-dark(#e9f1fd,#14243a);--land:light-dark(#a9c4ec,#2d4f79);--acc:#ff5a3c;--s1:light-dark(#0b4cb8,#070f2a);--s2:light-dark(#3d8af0,#16306a);--s3:light-dark(#ffd2a6,#4a3a72);--sun:light-dark(#fff1c9,#f3f0ff);--hd:Outfit,"Segoe UI",sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f4f7fb;--card:#fff;--ink:#0c1726;--mut:#5a6878;--line:#dbe3ee;--sky:#1559d6;--pale:#e9f1fd;--land:#a9c4ec;--s1:#0b4cb8;--s2:#3d8af0;--s3:#ffd2a6;--sun:#fff1c9;--acc:#ff5a3c;--hd:Outfit,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1320;--card:#111d2c;--ink:#e8eef6;--mut:#9fb0c3;--line:#24364b;--sky:#3b7bf0;--pale:#14243a;--land:#2d4f79;--s1:#070f2a;--s2:#16306a;--s3:#4a3a72;--sun:#f3f0ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1320;--card:#111d2c;--ink:#e8eef6;--mut:#9fb0c3;--line:#24364b;--sky:#3b7bf0;--pale:#14243a;--land:#2d4f79;--s1:#070f2a;--s2:#16306a;--s3:#4a3a72;--sun:#f3f0ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
@@ -72,7 +73,7 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:1100px){.sbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sbar .go,.sbar .wide{grid-column:1/-1}}
 .fld label,.lbl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 5px}
 .fld input,.fld select{width:100%;font-size:16px;padding:11px 12px;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
-.fld input:focus,.fld select:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 25%,transparent)}
+.fld input:focus,.fld select:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px #1559d640}
 .go{min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;padding:0 26px;cursor:pointer;font-family:var(--hd)}
 .go:hover{filter:brightness(1.06)}
 .opts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:14px}
@@ -344,8 +345,9 @@ footer p{margin:0;opacity:.85;font-size:14px;max-width:70ch}
 .day{border:0;background:none;border-radius:10px;min-height:48px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:var(--ink);line-height:1.1}
 .day b{font-weight:600;font-size:15px}
 .day i{font-style:normal;font-size:11px;white-space:nowrap;letter-spacing:-.01em;color:var(--ink);opacity:.8;margin-top:2px;font-weight:500}
-.day.lo{background:light-dark(#e3f6ea,#123524)}
-.day.lo i{color:light-dark(#0c8a43,#4fd98a);opacity:1;font-weight:800}
+.day.lo{background:#e3f6ea}
+@media (prefers-color-scheme:dark){.day.lo{background:#123524}.day.lo i{color:#4fd98a!important}}
+.day.lo i{color:#0c8a43;opacity:1;font-weight:800}
 .day:disabled{color:var(--line);cursor:default}
 .day.rng{background:var(--pale);border-radius:0}
 .day.st,.day.en{background:var(--sky);color:#fff}
@@ -917,7 +919,7 @@ function drawCard(it,n,kn){
   g.font="600 42px Figtree,sans-serif";g.fillText("Wylot: "+it.o.n,80,560);
   g.fillText(`${fmtD(it.a)} – ${fmtD(it.b)} · ${n} ${nights(n)}`,80,620);
   g.fillStyle="#ff5a3c";const pw=Math.min(920,fit(money(it.p),760,170,"Outfit,sans-serif")&&g.measureText(money(it.p)).width+80);
-  g.beginPath();g.roundRect(60,700,pw,210,36);g.fill();g.fillStyle="#fff";g.fillText(money(it.p),100,868);
+  g.beginPath();if(g.roundRect)g.roundRect(60,700,pw,210,36);else g.rect(60,700,pw,210);g.fill();g.fillStyle="#fff";g.fillText(money(it.p),100,868);
   g.font="600 38px Figtree,sans-serif";g.fillText("tam i z powrotem",80,970);
   g.fillStyle="#0b2a5c";g.font="700 40px Figtree,sans-serif";const host=dealUrl(it).replace(/^https?:\/\//,"").split("?")[0].replace(/\/$/,"");g.fillText(host,80,1300);
 }
