@@ -867,7 +867,7 @@ async function liveSearch(f){
 // ---- okazja dnia: obrazek + tekst do social mediów
 let postItems=[],postSel=0;
 const plain=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/Ł/g,"L");
-function dealUrl(it){const n=Math.round((it.b-it.a)/864e5),base=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)?location.origin+location.pathname:"https://woronn.github.io/skadtaniej/";
+function dealUrl(it){const n=Math.round((it.b-it.a)/864e5),base=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)?location.origin+location.pathname:"https://skadtaniej.pl/";
   return base+"?"+new URLSearchParams({kraj:oc,skad:it.o.c,dokad:it.d.c,od:iso(it.a),noce:n})}
 function renderPost(items){
   const sc=it=>it.p/Math.pow(Math.max(300,it.o.lat!=null&&it.d.lat!=null?km(it.o,it.d):800),.75);

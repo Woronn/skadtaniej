@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p data
           base="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/data"
-          curl -fsSL "$base/index.json" -o data/index.json
+          curl -fsSL "https://skadtaniej.pl/data/index.json" -o data/index.json && base="https://skadtaniej.pl/data" || curl -fsSL "$base/index.json" -o data/index.json
           for c in $(python3 -c "import json;print(' '.join(json.load(open('data/index.json'))['countries']))"); do
             curl -fsSL "$base/$c.json" -o "data/$c.json"
           done

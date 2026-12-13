@@ -25,7 +25,7 @@ W tym repozytorium wejdź w **Settings**:
 
 ### 3. Pierwsze uruchomienie
 **Actions → „Ceny i strona” → Run workflow**. Po 5–10 minutach strona będzie pod adresem
-`https://TWOJA-NAZWA.github.io/skadtaniej/`. Potem odświeża się sama co 2 godziny.
+**https://skadtaniej.pl** (wcześniej `https://woronn.github.io/skadtaniej/`). Potem odświeża się sama co 2 godziny.
 
 Jeśli coś pójdzie nie tak, kliknij czerwony krzyżyk przy uruchomieniu w zakładce Actions.
 Skopiuj komunikat błędu i wyślij go Claude'owi.
