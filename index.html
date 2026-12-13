@@ -583,7 +583,7 @@ function legTxt(L){
   return `${fmtD(L.date)}, ${hm(dep)}–${hm(arr)}`+(L.pl.via.length?` <span class="tag">przez ${L.pl.via.map(h=>h.c).join(", ")}</span>`:` <span class="tag">bezpośredni</span>`);
 }
 // ---- linki partnerskie (uzupełnij po wygenerowaniu linku w Travelpayouts: długi link tp.media/r?...&u=...)
-const AFF={hotel:"",kiwi:true};  // kiwi:true po akceptacji programu Kiwi.com w Travelpayouts
+const AFF={hotel:"",kiwi:true,wl:""};  // wl: "https://loty.skadtaniej.pl" po uruchomieniu White Label  // kiwi:true po akceptacji programu Kiwi.com w Travelpayouts
 function affWrap(tpl,url){if(!tpl)return url;try{const u=new URL(tpl);if(!u.searchParams.has("u"))return url;u.searchParams.set("u",url);return u.toString()}catch(_){return url}}
 function hotelA(r,f){
   if(!r||!r.d||!r.a)return"";
@@ -601,6 +601,9 @@ function linksBase(r,f){
   const k=`https://www.skyscanner.pl/transport/loty/${o.toLowerCase()}/${d.toLowerCase()}/${yy(a)}/${b?yy(b)+"/":""}?adultsv2=${f.pax}&currency=${f.cur}`;
   if(LIVE&&LIVE.data){const dm=s=>s.slice(8,10)+s.slice(5,7);
     const av=`https://www.aviasales.com/search/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`+(LIVE.data.marker?`?marker=${encodeURIComponent(LIVE.data.marker)}`:"");
+    if(AFF.wl){const wl=`${AFF.wl}/flights/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`,kq=new URLSearchParams({from:o,to:d,departure:a,currency:(f.cur||"PLN").toLowerCase(),lang:"pl",adults:f.pax||1});if(b)kq.set("return",b);
+      const kw=`https://c111.travelpayouts.com/click?shmarker=${encodeURIComponent(LIVE.data.marker||"821332")}.skadtaniej&promo_id=3791&source_type=customlink&type=click&custom_url=${encodeURIComponent("https://www.kiwi.com/deep?"+kq)}`;
+      return `<div class="links"><a class="p" href="${esc(wl)}" target="_blank" rel="noopener">Kup bilet</a><a href="${esc(kw)}" target="_blank" rel="noopener">Kiwi.com</a></div>`}
     if(AFF.kiwi){const mk=LIVE.data.marker||"821332",kq=new URLSearchParams({from:o,to:d,departure:a});if(b)kq.set("return",b);kq.set("currency",(f.cur||"PLN").toLowerCase());kq.set("lang","pl");kq.set("adults",f.pax||1);
       const kw=`https://c111.travelpayouts.com/click?shmarker=${encodeURIComponent(mk)}.skadtaniej&promo_id=3791&source_type=customlink&type=click&custom_url=${encodeURIComponent("https://www.kiwi.com/deep?"+kq)}`;
       return `<div class="links"><a class="p" href="${esc(kw)}" target="_blank" rel="noopener">Kup bilet (Kiwi.com)</a><a href="${esc(av)}" target="_blank" rel="noopener">Aviasales</a></div>`}
