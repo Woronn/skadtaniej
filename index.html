@@ -177,6 +177,7 @@ details.aps[open] summary::after{content:"Zwiń"}
 .best h2{font-size:clamp(28px,4vw,40px);margin:6px 0 8px}
 .price{font-family:var(--hd);font-size:clamp(50px,8vw,80px);color:var(--acc);line-height:1;font-weight:700}
 .best .meta{color:var(--mut);margin-top:8px}
+.pnote{font-size:13px;color:var(--mut);margin-top:6px;max-width:46ch}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--sky);color:var(--sky);text-decoration:none;font-weight:600;font-size:15px}
 .links a.p{background:var(--sky);color:#fff}
@@ -588,7 +589,7 @@ function linksBase(r,f){
   const k=`https://www.skyscanner.pl/transport/loty/${o.toLowerCase()}/${d.toLowerCase()}/${yy(a)}/${b?yy(b)+"/":""}?adultsv2=${f.pax}&currency=${f.cur}`;
   if(LIVE&&LIVE.data){const dm=s=>s.slice(8,10)+s.slice(5,7);
     const av=`https://www.aviasales.com/search/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`+(LIVE.data.marker?`?marker=${encodeURIComponent(LIVE.data.marker)}`:"");
-    if(AFF.kiwi){const mk=LIVE.data.marker||"821332",kq=new URLSearchParams({from:o,to:d,departure:a});if(b)kq.set("return",b);
+    if(AFF.kiwi){const mk=LIVE.data.marker||"821332",kq=new URLSearchParams({from:o,to:d,departure:a});if(b)kq.set("return",b);kq.set("currency",(f.cur||"PLN").toLowerCase());kq.set("lang","pl");kq.set("adults",f.pax||1);
       const kw=`https://c111.travelpayouts.com/click?shmarker=${encodeURIComponent(mk)}.skadtaniej&promo_id=3791&source_type=customlink&type=click&custom_url=${encodeURIComponent("https://www.kiwi.com/deep?"+kq)}`;
       return `<div class="links"><a class="p" href="${esc(kw)}" target="_blank" rel="noopener">Kup bilet (Kiwi.com)</a><a href="${esc(av)}" target="_blank" rel="noopener">Aviasales</a></div>`}
     return `<div class="links"><a class="p" href="${esc(av)}" target="_blank" rel="noopener">Kup bilet</a><a href="${esc(g)}" target="_blank" rel="noopener">Google Flights</a></div>`}
@@ -606,6 +607,7 @@ function render(){
   const b=res[0];
   $("best").innerHTML=`<div class="kick">Najtańszy wylot · ${esc(cname(b.o.k))} → ${esc(cname(b.d.k))}</div><h2>${esc(b.o.n)} → ${esc(b.d.n)}</h2>
    <div class="price">${money(b.p)}</div>
+   ${LIVE&&LIVE.data?`<div class="pnote">Cena orientacyjna – najniższa znaleziona w ostatnich dniach. Aktualną cenę zobaczysz po kliknięciu „Kup bilet”.</div>`:""}
    <div class="meta">${f.rt?`Tam: ${legTxt(b.a)}<br>Powrót: ${legTxt(b.b)} · ${b.n} ${nights(b.n)}`:legTxt(b.a)}<br>${f.pax} ${f.pax==1?"osoba":"os."} · ${esc(cname(b.d.k))} · ${PN()}</div>
    ${links(b,f)}`;
   const os=Object.entries(byO).sort((x,y)=>(x[1]?x[1].p:1e12)-(y[1]?y[1].p:1e12));
