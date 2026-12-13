@@ -56,7 +56,7 @@ button,input,select{font:inherit;color:inherit}
 .intro h1{font-size:clamp(38px,6.2vw,64px)}
 .intro p{font-size:clamp(17px,2vw,20px);margin:14px 0 0;opacity:.95;max-width:56ch}
 .sbox{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 24px 60px #001a4d40}
-.sbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,.85fr) minmax(0,.85fr) auto;gap:10px;align-items:end}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.6fr) auto;gap:10px;align-items:end}
 @media(max-width:1100px){.sbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sbar .go,.sbar .wide{grid-column:1/-1}}
 .fld label,.lbl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 5px}
 .fld input,.fld select{width:100%;font-size:16px;padding:11px 12px;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
@@ -96,6 +96,9 @@ details.aps[open] summary::after{content:"Zwiń"}
 .sug .ap{padding-inline-start:30px}
 .sug .ap b{margin-inline-start:auto;color:var(--mut);font-size:13px;font-weight:600}
 .sug .hd{min-height:30px;font-size:12px;color:var(--mut);font-weight:600;cursor:default;background:none!important}
+.whenb{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;text-align:start;cursor:pointer}
+.whenb svg{width:22px;height:22px;flex:none;color:var(--sky)}
+.whenb:hover{border-color:var(--sky)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
 .demo{color:var(--mut)}
 </style>
@@ -135,8 +138,8 @@ details.aps[open] summary::after{content:"Zwiń"}
     <div class="fld"><label for="oc">Skąd: kraj</label><select id="oc"></select></div>
     <div class="fld"><label for="oap">Lotnisko wylotu</label><select id="oap"></select></div>
     <div class="fld wide dwrap"><label for="dest">Dokąd</label><input id="dest" placeholder="Miasto, kraj albo Gdziekolwiek" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dsug" autocomplete="off" spellcheck="false"><div class="sug" id="dsug" role="listbox" hidden></div></div>
-    <div class="fld"><label for="d1">Wylot od</label><input type="date" id="d1"></div>
-    <div class="fld"><label for="d2">Wylot do</label><input type="date" id="d2"></div>
+    <div class="fld wide"><label for="when">Kiedy</label><button type="button" class="whenb" id="when" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="whent"></span></button>
+     <input type="date" id="d1" hidden><input type="date" id="d2" hidden></div>
     <button class="go" type="submit">Szukaj najtaniej</button>
    </div>
    <div class="opts">
@@ -144,10 +147,7 @@ details.aps[open] summary::after{content:"Zwiń"}
      <label><input type="radio" name="trip" value="rt" checked><span>Tam i z powrotem</span></label>
      <label><input type="radio" name="trip" value="ow"><span>W jedną stronę</span></label>
     </div>
-    <div class="pair" id="stay">
-     <div class="fld"><label for="smin">Pobyt od</label><input class="n" type="number" id="smin" min="1" max="30" value="3" inputmode="numeric"></div>
-     <div class="fld"><label for="smax">do (nocy)</label><input class="n" type="number" id="smax" min="1" max="30" value="7" inputmode="numeric"></div>
-    </div>
+    <div id="stay" hidden><input type="number" id="smin" value="3"><input type="number" id="smax" value="7"></div>
     <div class="fld"><label for="ch">Przesiadki</label><select id="ch"><option value="0">Bez przesiadek</option><option value="1" selected>Maks. 1</option><option value="2">Maks. 2</option></select></div>
     <div class="fld"><label for="pax">Dorośli</label><input class="n" type="number" id="pax" min="1" max="9" value="1" inputmode="numeric"></div>
     <div class="fld"><label for="cur">Waluta</label><select id="cur"><option>PLN</option><option>EUR</option><option>USD</option></select></div>
@@ -313,6 +313,54 @@ footer{background:var(--s1);color:#fff;padding:30px 0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;align-items:center}
 footer p{margin:0;opacity:.85;font-size:14px;max-width:70ch}
 </style>
+<style>
+.calbg{position:fixed;inset:0;background:#00102acc;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.cal{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:92vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0005}
+@media(min-width:800px){.calbg{align-items:center}.cal{border-radius:22px;max-height:86vh}}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 8px}
+.calh h3{font-size:24px}
+.calx{border:0;background:var(--pale);border-radius:999px;width:44px;height:44px;font-size:22px;cursor:pointer;color:var(--ink)}
+.calt{padding:0 18px 8px}
+.calh,.calt,.calhint,.calf{flex:none}
+.calhint{padding:0 18px 8px;color:var(--mut);font-size:14px;min-height:1.5em}
+.calm{overflow-y:auto;padding:0 12px 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;-webkit-overflow-scrolling:touch}
+@media(min-width:800px){.calm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mon h4{font-family:var(--hd);font-size:19px;margin:6px 6px 8px;text-transform:capitalize}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.grid7 .wd{font-size:12px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
+.day{border:0;background:none;border-radius:10px;min-height:48px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:var(--ink);line-height:1.1}
+.day b{font-weight:600;font-size:15px}
+.day i{font-style:normal;font-size:11px;color:var(--mut);margin-top:2px}
+.day.lo i{color:var(--acc);font-weight:700}
+.day:disabled{color:var(--line);cursor:default}
+.day.rng{background:var(--pale);border-radius:0}
+.day.st,.day.en{background:var(--sky);color:#fff}
+.day.st i,.day.en i{color:#fff}
+.day.st{border-radius:10px 0 0 10px}.day.en{border-radius:0 10px 10px 0}.day.st.en{border-radius:10px}
+.calf{border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.nights{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nights button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer;font-size:14px}
+.nights button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
+.nights .lbl{margin:0 4px 0 0}
+.calok{min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;cursor:pointer;font-family:var(--hd)}
+.calok:disabled{opacity:.5}
+</style>
+<div class="calbg" id="calbg" hidden>
+ <div class="cal" role="dialog" aria-modal="true" aria-labelledby="calttl">
+  <div class="calh"><h3 id="calttl">Kiedy lecisz?</h3><button type="button" class="calx" id="calx" aria-label="Zamknij">×</button></div>
+  <div class="calt"><div class="seg" role="radiogroup" aria-label="Tryb dat">
+   <label><input type="radio" name="cm" value="flex" checked><span>Elastycznie</span></label>
+   <label><input type="radio" name="cm" value="exact"><span>Konkretne daty</span></label>
+  </div></div>
+  <div class="calhint" id="calhint"></div>
+  <div class="calm" id="calm"></div>
+  <div class="calf">
+   <div class="nights" id="nights"></div>
+   <button type="button" class="calok" id="calok">Gotowe</button>
+  </div>
+ </div>
+</div>
+
 <footer>
  <div class="wrap">
   <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M7 18.5l18-7-3.2 8.6-4.6-2.1-3.4 4.4-.6-5.5z" fill="#1559d6"/></svg>SkądTaniej</a>
@@ -635,7 +683,7 @@ try{const s=JSON.parse(localStorage.getItem("skadtaniej.v2")||"null");
     if(RATE[s.cur])$("cur").value=s.cur;if(s.near)$("near").value=s.near;
     if(s.rt===false)document.querySelector("input[value=ow]").checked=true}}catch(_){}
 $("oc").value=oc;
-const syncStay=()=>{$("stay").hidden=document.querySelector("input[name=trip]:checked").value!="rt"};
+const syncStay=()=>{whenLabel()};
 syncStay();setCountry(oc,restored);
 
 $("oc").addEventListener("change",e=>{e.stopPropagation();if(LIVE&&LIVE.idx){loadCountry($("oc").value).then(ok=>{if(ok)search()});return}setCountry($("oc").value);soon()});
@@ -850,6 +898,86 @@ $("pshare").addEventListener("click",async()=>{try{const f=new File([await pblob
   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:$("ptxt").value});$("pmsg").textContent="Gotowe. Tekst jest też w schowku – wklej go pod postem."}
   else{$("pdl").click();$("pmsg").textContent="Ta przeglądarka nie udostępnia plików – pobrałem obrazek."}}catch(e){if(e&&e.name!="AbortError")$("pmsg").textContent="Nie udało się udostępnić. Użyj „Pobierz obrazek”."}});
 $("pdl").addEventListener("click",async()=>{try{const u=URL.createObjectURL(await pblob()),a=document.createElement("a");a.href=u;a.download=pname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(_){$("pmsg").textContent="Nie udało się pobrać obrazka."}});
+// ---- kalendarz „Kiedy”
+function isRT(){return document.querySelector("input[name=trip]:checked").value=="rt"}
+function nNoc(n){return`${n} ${nights(n)}`}
+function whenLabel(){
+  const a=parse($("d1").value||iso(add(t0,14))),b=parse($("d2").value||iso(add(t0,75))),mn=+$("smin").value||3,mx=+$("smax").value||7;
+  const f=d=>d.toLocaleDateString("pl-PL",{day:"numeric",month:"short"});
+  let t;
+  if(+a==+b){t=isRT()&&mn==mx?`${fmtD(a)} → ${fmtD(add(a,mn))} · ${nNoc(mn)}`:isRT()?`${fmtD(a)} · ${mn}–${mx} nocy`:fmtD(a)}
+  else t=`${f(a)} – ${f(b)}`+(isRT()?` · ${mn==mx?nNoc(mn):mn+"–"+mx+" nocy"}`:"");
+  $("whent").textContent=t;
+}
+const cal={mode:"flex",a:null,b:null,mn:3,mx:7};
+const NOPT=[[1,3],[2,4],[3,5],[3,7],[5,9],[7,10],[10,14],[14,21]];
+function destCodes(){
+  if(!LIVE||!LIVE.airports)return null;const dv=($("dest").value||"").trim();if(!dv||/^gdziekolwiek/i.test(dv))return null;
+  const m=dv.match(/\(([A-Z]{3})\)/);if(m)return new Set([m[1]]);const low=dv.toLowerCase();
+  const byC=LIVE.airports.filter(a=>a.country&&low.startsWith(a.country.toLowerCase()));if(byC.length)return new Set(byC.map(a=>a.c));
+  const a=LIVE.airports.find(a=>(a.city||"").toLowerCase().startsWith(low));return a?new Set([a.c]):new Set();
+}
+function calPrices(){
+  if(!(LIVE&&LIVE.data))return null;
+  const D=LIVE.data,T=destCodes(),ch=+$("ch").value,m={},put=(k,p)=>{if(!(k in m)||p<m[k])m[k]=p};
+  if(!isRT()){for(const[o,d,dep,pr,tr]of D.ow)if(sel.has(o)&&(!T||T.has(d))&&tr<=ch)put(dep.slice(0,10),pr);return m}
+  const pick=cal.mode=="exact"&&cal.a&&!cal.b?iso(cal.a):null;
+  for(const[o,d,dep,ret,pr,tr,rtr]of D.rt){
+    if(!sel.has(o)||T&&!T.has(d)||tr>ch||rtr>ch)continue;
+    const dd=dep.slice(0,10),rd=ret.slice(0,10);
+    if(pick){if(dd==pick)put(rd,pr);continue}
+    if(cal.mode=="flex"){const n=Math.round((Date.parse(rd)-Date.parse(dd))/864e5);if(n<cal.mn||n>cal.mx)continue}
+    put(dd,pr);
+  }
+  return m;
+}
+function calRender(){
+  const pr=calPrices(),vals=pr?Object.values(pr).sort((x,y)=>x-y):[],lo=vals.length>4?vals[Math.floor(vals.length*.2)]:-1;
+  const a=cal.a&&+cal.a,b=cal.b&&+cal.b,out=[],wd=["Pn","Wt","Śr","Cz","Pt","So","Nd"].map(d=>`<span class="wd">${d}</span>`).join("");
+  for(let mi=0;mi<12;mi++){
+    const m0=new Date(t0.getFullYear(),t0.getMonth()+mi,1),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),pad0=(m0.getDay()+6)%7;
+    let g="";for(let i=0;i<pad0;i++)g+="<span></span>";
+    for(let d=1;d<=dim;d++){const dt=new Date(m0.getFullYear(),m0.getMonth(),d),k=iso(dt),t=+dt,past=dt<t0;
+      const p=pr&&pr[k]!=null?Math.round(pr[k]*RATE[cur]):null;
+      let c="day";if(a&&t==a)c+=b?" st":" st en";if(b&&t==b)c+=" en";if(a&&b&&t>a&&t<b)c+=" rng";if(p!=null&&pr[k]<=lo)c+=" lo";
+      g+=`<button type="button" class="${c}" data-d="${k}"${past?" disabled":""}><b>${d}</b>${p!=null?`<i>${p}</i>`:""}</button>`}
+    out.push(`<div class="mon"><h4>${m0.toLocaleDateString("pl-PL",{month:"long",year:"numeric"})}</h4><div class="grid7">${wd}${g}</div></div>`);
+  }
+  const keep=$("calm").scrollTop;$("calm").innerHTML=out.join("");$("calm").scrollTop=keep;
+  const rt=isRT(),f=d=>fmtD(d);
+  $("calhint").textContent=(cal.mode=="flex"?(!cal.a?"Dotknij pierwszy dzień, w który możesz wylecieć.":!cal.b?"Teraz dotknij ostatni dzień, w który możesz wylecieć.":`Wylot między ${f(cal.a)} a ${f(cal.b)}.`)
+    :!rt?(!cal.a?"Dotknij dzień wylotu.":`Wylot ${f(cal.a)}.`):(!cal.a?"Dotknij dzień wylotu.":!cal.b?"Teraz dotknij dzień powrotu.":`${f(cal.a)} → ${f(cal.b)} · ${nNoc(Math.round((cal.b-cal.a)/864e5))}.`))
+    +(pr?` Najniższe ceny w ${cur} za osobę${rt?", tam i z powrotem":""}.`:"");
+  $("nights").hidden=!(rt&&cal.mode=="flex");
+  $("nights").innerHTML=`<span class="lbl">Pobyt:</span>`+NOPT.map(([x,y])=>`<button type="button" data-n="${x}-${y}" aria-pressed="${cal.mn==x&&cal.mx==y}">${x}–${y} nocy</button>`).join("");
+  $("calok").disabled=!cal.a||(cal.mode=="exact"&&rt&&!cal.b);
+}
+function calOpen(){
+  const a=parse($("d1").value),b=parse($("d2").value);cal.mn=+$("smin").value||3;cal.mx=+$("smax").value||7;
+  if(+a==+b&&(!isRT()||cal.mn==cal.mx)){cal.mode="exact";cal.a=a;cal.b=isRT()?add(a,cal.mn):null}else{cal.mode="flex";cal.a=a;cal.b=b}
+  document.querySelector(`input[name=cm][value=${cal.mode}]`).checked=true;
+  $("calbg").hidden=false;document.body.style.overflow="hidden";$("calm").scrollTop=0;calRender();
+  const st=$("calm").querySelector(".st");if(st)st.scrollIntoView({block:"center"});$("calx").focus();
+}
+function calClose(){$("calbg").hidden=true;document.body.style.overflow="";$("when").focus()}
+$("when").addEventListener("click",calOpen);
+$("calx").addEventListener("click",calClose);
+$("calbg").addEventListener("click",e=>{if(e.target.id=="calbg")calClose()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("calbg").hidden)calClose()});
+document.querySelectorAll("input[name=cm]").forEach(r=>r.addEventListener("change",e=>{e.stopPropagation();cal.mode=r.value;cal.a=cal.b=null;calRender()}));
+$("calm").addEventListener("click",e=>{const btn=e.target.closest(".day");if(!btn||btn.disabled)return;const d=parse(btn.dataset.d);
+  if(cal.mode=="exact"&&!isRT()){cal.a=d;cal.b=null}
+  else if(!cal.a||cal.b||d<cal.a){cal.a=d;cal.b=null}
+  else if(cal.mode=="exact"&&+d==+cal.a){return}
+  else cal.b=d;
+  calRender()});
+$("nights").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;[cal.mn,cal.mx]=b.dataset.n.split("-").map(Number);calRender()});
+$("calok").addEventListener("click",()=>{
+  if(cal.mode=="exact"){$("d1").value=$("d2").value=iso(cal.a);if(isRT()&&cal.b){const n=Math.round((cal.b-cal.a)/864e5);$("smin").value=$("smax").value=n}}
+  else{$("d1").value=iso(cal.a);$("d2").value=iso(cal.b||cal.a);$("smin").value=cal.mn;$("smax").value=cal.mx}
+  whenLabel();calClose();soon()});
+whenLabel();
+
 // ---- podpowiedzi w polu „Dokąd”: najpierw cały kraj, potem jego lotniska
 const nrm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
 let sugKey=null,sugIdx=null,sugRows=[],sugAt=-1;
