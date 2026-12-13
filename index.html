@@ -330,7 +330,7 @@ footer p{margin:0;opacity:.85;font-size:14px;max-width:70ch}
 .grid7 .wd{font-size:12px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
 .day{border:0;background:none;border-radius:10px;min-height:48px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:var(--ink);line-height:1.1}
 .day b{font-weight:600;font-size:15px}
-.day i{font-style:normal;font-size:11.5px;color:var(--ink);opacity:.8;margin-top:2px;font-weight:500}
+.day i{font-style:normal;font-size:11px;white-space:nowrap;letter-spacing:-.01em;color:var(--ink);opacity:.8;margin-top:2px;font-weight:500}
 .day.lo{background:light-dark(#e3f6ea,#123524)}
 .day.lo i{color:light-dark(#0c8a43,#4fd98a);opacity:1;font-weight:800}
 .day:disabled{color:var(--line);cursor:default}
@@ -941,14 +941,14 @@ function calRender(){
     for(let d=1;d<=dim;d++){const dt=new Date(m0.getFullYear(),m0.getMonth(),d),k=iso(dt),t=+dt,past=dt<t0;
       const p=pr&&pr[k]!=null?Math.round(pr[k]*RATE[cur]):null;
       let c="day";if(a&&t==a)c+=b?" st":" st en";if(b&&t==b)c+=" en";if(a&&b&&t>a&&t<b)c+=" rng";if(p!=null&&pr[k]<=lo)c+=" lo";
-      g+=`<button type="button" class="${c}" data-d="${k}"${past?" disabled":""}><b>${d}</b>${p!=null?`<i>${p}</i>`:""}</button>`}
+      g+=`<button type="button" class="${c}" data-d="${k}"${past?" disabled":""}><b>${d}</b>${p!=null?`<i>${cur=="USD"?"$"+p:p+(cur=="EUR"?" €":" zł")}</i>`:""}</button>`}
     out.push(`<div class="mon"><h4>${m0.toLocaleDateString("pl-PL",{month:"long",year:"numeric"})}</h4><div class="grid7">${wd}${g}</div></div>`);
   }
   const keep=$("calm").scrollTop;$("calm").innerHTML=out.join("");$("calm").scrollTop=keep;
   const rt=isRT(),f=d=>fmtD(d);
   $("calhint").textContent=(cal.mode=="flex"?(!cal.a?"Dotknij pierwszy dzień, w który możesz wylecieć.":!cal.b?"Teraz dotknij ostatni dzień, w który możesz wylecieć.":`Wylot między ${f(cal.a)} a ${f(cal.b)}.`)
     :!rt?(!cal.a?"Dotknij dzień wylotu.":`Wylot ${f(cal.a)}.`):(!cal.a?"Dotknij dzień wylotu.":!cal.b?"Teraz dotknij dzień powrotu.":`${f(cal.a)} → ${f(cal.b)} · ${nNoc(Math.round((cal.b-cal.a)/864e5))}.`))
-    +(pr?` Ceny w ${cur} za osobę${rt?", tam i z powrotem":""} – na zielono najtańsze dni.`:"");
+    +(pr?` Ceny za osobę${rt?", tam i z powrotem":""} – na zielono najtańsze dni.`:"");
   $("nights").hidden=!(rt&&cal.mode=="flex");
   $("nights").innerHTML=`<span class="lbl">Pobyt:</span>`+NOPT.map(([x,y])=>`<button type="button" data-n="${x}-${y}" aria-pressed="${cal.mn==x&&cal.mx==y}">${x}–${y} nocy</button>`).join("");
   $("calok").disabled=!cal.a||(cal.mode=="exact"&&rt&&!cal.b);
