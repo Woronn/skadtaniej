@@ -42,14 +42,16 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script data-cmp-ab="2">
-  (function () {
-    if (location.protocol === "file:" || /claude|localhost|127\.0\.0\.1/.test(location.hostname)) return;
+  window.tpLoad = function () {
+    if (window.tpLoaded || location.protocol === "file:" || /claude|localhost|127\.0\.0\.1/.test(location.hostname)) return;
+    window.tpLoaded = 1;
     var script = document.createElement("script");
     script.async = 1;
     script.setAttribute("data-cmp-ab", "2");
     script.src = "https://emrldtp.com/NjE2MjM2.js?t=616236";
     document.head.appendChild(script);
-  })();
+  };
+  try { if (localStorage.getItem("skadtaniej.cookies") === "all") window.tpLoad(); } catch (e) {}
 </script>
 </head>
 <body>
@@ -140,7 +142,7 @@ details.aps[open] summary::after{content:"Zwiń"}
  <div class="wrap">
   <div class="nav">
    <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M7 18.5l18-7-3.2 8.6-4.6-2.1-3.4 4.4-.6-5.5z" fill="#1559d6"/></svg>SkądTaniej</a>
-   <nav aria-label="Menu"><a href="#okazje">Okazje</a><a href="#okazja-dnia">Okazja dnia</a><a href="#jak">Jak to działa</a><a class="cta" href="#szukaj">Szukaj lotu</a></nav>
+   <nav aria-label="Menu"><a href="#okazje">Okazje</a><a href="#okazja-dnia">Okazja dnia</a><a href="#jak">Jak to działa</a><a href="#o-nas">O nas</a><a class="cta" href="#szukaj">Szukaj lotu</a></nav>
   </div>
   <div class="intro">
    <h1 id="h1">Najtańszy lot z całego kraju, w dowolne miejsce świata</h1>
@@ -322,7 +324,38 @@ details.aps[open] summary::after{content:"Zwiń"}
  </div>
 </section>
 
+<section class="trust" id="o-nas">
+ <div class="wrap">
+  <h2>Bezpieczne zakupy</h2>
+  <p class="tlead">SkądTaniej to wyszukiwarka i porównywarka lotów. <b>Nie sprzedajemy biletów i nie przyjmujemy płatności.</b> Bilet kupujesz i opłacasz bezpośrednio u linii lotniczej albo w znanym biurze podróży.</p>
+  <div class="tgrid">
+   <div class="titem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><div><h3>Płacisz u przewoźnika</h3><p>Dane i płatność podajesz tylko na stronie linii lub biura, nigdy u nas.</p></div></div>
+   <div class="titem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><h3>Bez kont i formularzy</h3><p>Nie zakładasz konta i nie podajesz nam żadnych danych osobowych.</p></div></div>
+   <div class="titem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9 9.5c0-1.2 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.3-3 1.1-3 2.4 1.3 2 3 2 3-.8 3-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div><h3>Nie dopłacasz</h3><p>Utrzymujemy się z prowizji partnerów. Ty płacisz tyle samo, co bez nas.</p></div></div>
+  </div>
+  <p class="tcontact" id="tcontact" hidden></p>
+ </div>
+</section>
+
 <style>
+.trust{padding:10px 0 50px}
+.trust h2{font-size:clamp(30px,4.4vw,44px)}
+.tlead{font-size:17px;max-width:70ch;color:var(--ink);margin:10px 0 22px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.titem{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.titem svg{width:30px;height:30px;flex:none;color:var(--sky)}
+.titem h3{font-size:18px;margin:0 0 4px}
+.titem p{margin:0;color:var(--mut);font-size:15px}
+.tcontact{margin:20px 0 0;color:var(--mut)}
+.tcontact a{color:var(--sky);font-weight:600}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.flinks a,.flinks button{color:#fff;opacity:.85;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 40px #0004;padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+.ck p{margin:0 0 12px;font-size:14px;line-height:1.45}
+.ck a{color:var(--sky)}
+.ckb{display:flex;gap:10px;flex-wrap:wrap}
+.ckb button{flex:1 1 140px;min-height:46px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.ckb .ok{background:var(--sky);border-color:var(--sky);color:#fff}
 footer{background:var(--s1);color:#fff;padding:30px 0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;align-items:center}
 footer p{margin:0;opacity:.85;font-size:14px;max-width:70ch}
@@ -381,8 +414,29 @@ footer p{margin:0;opacity:.85;font-size:14px;max-width:70ch}
  <div class="wrap">
   <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M7 18.5l18-7-3.2 8.6-4.6-2.1-3.4 4.4-.6-5.5z" fill="#1559d6"/></svg>SkądTaniej</a>
   <p id="fnote">Ceny w wersji demonstracyjnej są przykładowe. Ostateczną cenę i dostępność zawsze sprawdzisz u przewoźnika przed zakupem.</p>
+  <div class="flinks"><a href="#o-nas">O nas</a><a href="polityka-prywatnosci.html">Polityka prywatności</a><button type="button" id="ckopen">Ustawienia cookies</button><a id="fmail" hidden></a></div>
  </div>
 </footer>
+
+<div class="ck" id="ck" role="dialog" aria-live="polite" aria-label="Pliki cookies" hidden>
+ <p>Używamy plików cookies partnera Travelpayouts, żeby rozliczać prowizje z polecanych rezerwacji. Nie wpływa to na cenę biletu. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</p>
+ <div class="ckb"><button type="button" id="ckno">Tylko niezbędne</button><button type="button" class="ok" id="ckyes">Akceptuję</button></div>
+</div>
+<script>
+(function(){
+  var CONTACT="";  // np. "kontakt@skadtaniej.pl"
+  var ck=document.getElementById("ck"),v=null;
+  try{v=localStorage.getItem("skadtaniej.cookies")}catch(e){}
+  if(!v)ck.hidden=false;
+  function set(x){try{localStorage.setItem("skadtaniej.cookies",x)}catch(e){}ck.hidden=true;if(x==="all"&&window.tpLoad)window.tpLoad()}
+  document.getElementById("ckyes").onclick=function(){set("all")};
+  document.getElementById("ckno").onclick=function(){set("min")};
+  document.getElementById("ckopen").onclick=function(){ck.hidden=false};
+  if(CONTACT){var t=document.getElementById("tcontact"),m=document.getElementById("fmail");
+    t.innerHTML='Masz pytanie? Napisz: <a href="mailto:'+CONTACT+'">'+CONTACT+'</a>';t.hidden=false;
+    m.href="mailto:"+CONTACT;m.textContent="Kontakt";m.hidden=false}
+})();
+</script>
 
 <script>
 
@@ -624,7 +678,7 @@ function render(){
   const b=res[0];
   $("best").innerHTML=`<div class="kick">Najtańszy wylot · ${esc(cname(b.o.k))} → ${esc(cname(b.d.k))}</div><h2>${esc(b.o.n)} → ${esc(b.d.n)}</h2>
    <div class="price">${money(b.p)}</div>
-   ${LIVE&&LIVE.data?`<div class="pnote">Cena orientacyjna – najniższa znaleziona w ostatnich dniach. Aktualną cenę zobaczysz po kliknięciu „Kup bilet”.</div>`:""}
+   ${LIVE&&LIVE.data?`<div class="pnote">Cena orientacyjna – najniższa znaleziona w ostatnich dniach. Aktualną cenę zobaczysz po kliknięciu „Kup bilet”. Nie sprzedajemy biletów – płacisz bezpośrednio u przewoźnika lub biura.</div>`:""}
    <div class="meta">${f.rt?`Tam: ${legTxt(b.a)}<br>Powrót: ${legTxt(b.b)} · ${b.n} ${nights(b.n)}`:legTxt(b.a)}<br>${f.pax} ${f.pax==1?"osoba":"os."} · ${esc(cname(b.d.k))} · ${PN()}</div>
    ${links(b,f)}`;
   const os=Object.entries(byO).sort((x,y)=>(x[1]?x[1].p:1e12)-(y[1]?y[1].p:1e12));
