@@ -569,7 +569,18 @@ function legTxt(L){
   const dep=6*60+Math.floor(hx(L.pi,L.date.getDate(),L.dir+9)*180)*5,arr=dep+L.pl.dur*60;
   return `${fmtD(L.date)}, ${hm(dep)}–${hm(arr)}`+(L.pl.via.length?` <span class="tag">przez ${L.pl.via.map(h=>h.c).join(", ")}</span>`:` <span class="tag">bezpośredni</span>`);
 }
-function links(r,f){
+// ---- linki partnerskie (uzupełnij po wygenerowaniu linku w Travelpayouts: długi link tp.media/r?...&u=...)
+const AFF={hotel:""};
+function affWrap(tpl,url){if(!tpl)return url;try{const u=new URL(tpl);if(!u.searchParams.has("u"))return url;u.searchParams.set("u",url);return u.toString()}catch(_){return url}}
+function hotelA(r,f){
+  if(!r||!r.d||!r.a)return"";
+  const ci=iso(r.a.date),co=iso(r.b?r.b.date:add(r.a.date,3)),city=r.d.n.replace(/ (Chopin|Modlin|Płd\.|Płn\.|Stansted|Gatwick|Luton|Heathrow|CDG|Orly|Beauvais|Fiumicino|Ciampino|Malpensa|Linate|Bergamo|Treviso|JFK|Newark|LaGuardia|Sabiha|Haneda|Narita|Kansai|Incheon|Gimpo|Daxing|Capital|Pudong|Hongqiao|Ezeiza|Aeroparque|Don Mueang|Skavsta|Arlanda|Torp|Charleroi|Hahn|Hobby|O'Hare|Midway|Dulles|Reagan)$/,"");
+  const q=new URLSearchParams({ss:`${city}, ${cname(r.d.k)||""}`.replace(/, $/,""),checkin:ci,checkout:co,group_adults:f.pax||1,no_rooms:1,lang:"pl",selected_currency:f.cur||"PLN"});
+  const url=affWrap(AFF.hotel,"https://www.booking.com/searchresults.pl.html?"+q);
+  return `<a href="${esc(url)}" target="_blank" rel="noopener">Nocleg: ${esc(city)}</a>`;
+}
+function links(r,f){return linksBase(r,f).replace(/<\/div>$/,hotelA(r,f)+"</div>")}
+function linksBase(r,f){
   const o=r.o.c,d=r.d.c,a=iso(r.a.date),b=r.b?iso(r.b.date):"";
   const q=`Flights from ${o} to ${d} on ${a}`+(b?` through ${b}`:" one way");
   const yy=s=>s.slice(2).replace(/-/g,"");
