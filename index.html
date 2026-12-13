@@ -361,6 +361,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 footer p{margin:0;opacity:.85;font-size:14px;max-width:70ch}
 </style>
 <style>
+.od{font-size:.55em;font-weight:600;opacity:.75;margin-right:.15em}
 .calbg{position:fixed;inset:0;background:#00102acc;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .cal{background:var(--card);color:var(--ink);width:100%;max-width:760px;max-height:92vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0005}
 @media(min-width:800px){.calbg{align-items:center}.cal{border-radius:22px;max-height:86vh}}
@@ -657,7 +658,7 @@ function linksBase(r,f){
   const k=`https://www.skyscanner.pl/transport/loty/${o.toLowerCase()}/${d.toLowerCase()}/${yy(a)}/${b?yy(b)+"/":""}?adultsv2=${f.pax}&currency=${f.cur}`;
   if(LIVE&&LIVE.data){const dm=s=>s.slice(8,10)+s.slice(5,7);
     const av=`https://www.aviasales.com/search/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`+(LIVE.data.marker?`?marker=${encodeURIComponent(LIVE.data.marker)}`:"");
-    if(AFF.wl){const wl=`${AFF.wl}/flights/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`,kq=new URLSearchParams({from:o,to:d,departure:a,currency:(f.cur||"PLN").toLowerCase(),lang:"pl",adults:f.pax||1});if(b)kq.set("return",b);
+    if(AFF.wl){const wl=`${AFF.wl}/flights/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`+(r.lk&&f.pax==1?"?"+r.lk:""),kq=new URLSearchParams({from:o,to:d,departure:a,currency:(f.cur||"PLN").toLowerCase(),lang:"pl",adults:f.pax||1});if(b)kq.set("return",b);
       const kw=`https://c111.travelpayouts.com/click?shmarker=${encodeURIComponent(LIVE.data.marker||"821332")}.skadtaniej&promo_id=3791&source_type=customlink&type=click&custom_url=${encodeURIComponent("https://www.kiwi.com/deep?"+kq)}`;
       return `<div class="links"><a class="p" href="${esc(wl)}" target="_blank" rel="noopener">Kup bilet</a><a href="${esc(kw)}" target="_blank" rel="noopener">Kiwi.com</a></div>`}
     if(AFF.kiwi){const mk=LIVE.data.marker||"821332",kq=new URLSearchParams({from:o,to:d,departure:a});if(b)kq.set("return",b);kq.set("currency",(f.cur||"PLN").toLowerCase());kq.set("lang","pl");kq.set("adults",f.pax||1);
@@ -669,29 +670,38 @@ function linksBase(r,f){
   return `<div class="links"><a class="p" href="${esc(g)}" target="_blank" rel="noopener">Sprawdź w Google Flights</a><a href="${esc(k)}" target="_blank" rel="noopener">Skyscanner</a></div>`;
 }
 const nights=n=>n==1?"noc":n<5?"noce":"nocy";
+const OD=()=>LIVE&&LIVE.data?'<small class="od">od </small>':"";
+function liveBtn(f,ds){
+  if(!(LIVE&&LIVE.data&&AFF.wl))return"";
+  const big=l=>[...(l||[])].sort((x,y)=>((BY[y]||{}).s||0)-((BY[x]||{}).s||0))[0];
+  const o=big(ds.os),d=ds.any?null:big(ds.dl);
+  let u=AFF.wl+"/";
+  if(o&&d&&f.d1){const dm=s=>s.slice(8,10)+s.slice(5,7),a=f.d1,bk=f.rt?iso(add(parse(a),f.smin||3)):"";u=`${AFF.wl}/flights/${o}${dm(a)}${d}${bk?dm(bk):""}${f.pax||1}`}
+  return `<div class="links"><a class="p" href="${esc(u)}" target="_blank" rel="noopener">Sprawdź na żywo</a></div>`;
+}
 
 function render(){
   const{res,list,byO,f,ds}=last;
   if(!res.length){
-    $("best").innerHTML=`<div class="kick">Brak wyników</div><h2>Nic nie znaleziono</h2><p class="meta">Zezwól na przesiadki, dodaj lotniska albo poszerz daty.</p>`;
+    $("best").innerHTML=`<div class="kick">Brak wyników</div><h2>Nic nie znaleziono</h2><p class="meta">W naszej bazie nie ma zapisanych cen na te dni (zwykle przy lotach last minute). Sprawdź na żywo albo poszerz daty i dopuść przesiadki.</p>${liveBtn(f,last.ds||{})}`;
     $("bars").innerHTML="";$("list").innerHTML="";$("more").hidden=true;drawMap();deals();return}
   const b=res[0];
   $("best").innerHTML=`<div class="kick">Najtańszy wylot · ${esc(cname(b.o.k))} → ${esc(cname(b.d.k))}</div><h2>${esc(b.o.n)} → ${esc(b.d.n)}</h2>
-   <div class="price">${money(b.p)}</div>
+   <div class="price">${OD()}${money(b.p)}</div>
    ${LIVE&&LIVE.data?`<div class="pnote">Cena orientacyjna – najniższa znaleziona w ostatnich dniach. Aktualną cenę zobaczysz po kliknięciu „Kup bilet”. Nie sprzedajemy biletów – płacisz bezpośrednio u przewoźnika lub biura.</div>`:""}
    <div class="meta">${f.rt?`Tam: ${legTxt(b.a)}<br>Powrót: ${legTxt(b.b)} · ${b.n} ${nights(b.n)}`:legTxt(b.a)}<br>${f.pax} ${f.pax==1?"osoba":"os."} · ${esc(cname(b.d.k))} · ${PN()}</div>
    ${links(b,f)}`;
   const os=Object.entries(byO).sort((x,y)=>(x[1]?x[1].p:1e12)-(y[1]?y[1].p:1e12));
   const mx=Math.max(...os.map(x=>x[1]?x[1].p:0)),cut=14;
   $("bars").innerHTML=`<h3>Najniższa cena według lotniska wylotu</h3>`+os.slice(0,cut).map(([c,r],i)=>r
-    ?`<div class="bar${i==0?" w":""}"><span class="n">${esc(BY[c].n)}</span><span class="t"><i style="width:${Math.max(4,r.p/mx*100)}%"></i></span><b>${money(r.p)}</b></div>`
+    ?`<div class="bar${i==0?" w":""}"><span class="n">${esc(BY[c].n)}</span><span class="t"><i style="width:${Math.max(4,r.p/mx*100)}%"></i></span><b>${OD()}${money(r.p)}</b></div>`
     :`<div class="bar none"><span class="n">${esc(BY[c].n)}</span><span class="t"></span><b>brak</b></div>`).join("")+(os.length>cut?`<div class="rest">i ${os.length-cut} kolejnych lotnisk</div>`:"");
   $("lh").textContent=ds.any?`Najtańsze kierunki (${list.length})`:`Wszystkie wyniki (${list.length})`;
   $("lnote").textContent=(ds.any?"Dla każdego celu najtańsze lotnisko wylotu i najtańsza kombinacja dat. ":"Najtańsza kombinacja dat dla każdej trasy, od najtańszej. ")+"Za wszystkich pasażerów; "+PN()+".";
   $("list").innerHTML=list.slice(0,shown).map((r,i)=>`<div class="it">
     <div><div class="r">${r.o.c} → ${r.d.c} <small>${esc(r.o.n)} → ${esc(r.d.n)}, ${esc(cname(r.d.k))}</small></div>
     <div class="d">Tam: ${legTxt(r.a)}${r.b?`<br>Powrót: ${legTxt(r.b)} · ${r.n} ${nights(r.n)}`:""}</div></div>
-    <div class="pp${i==0?" top":""}">${money(r.p)}</div>${links(r,f)}</div>`).join("");
+    <div class="pp${i==0?" top":""}">${OD()}${money(r.p)}</div>${links(r,f)}</div>`).join("");
   $("more").hidden=list.length<=shown;
   drawMap();deals();
 }
@@ -839,13 +849,13 @@ function localQuery(qs){
   const p=Object.fromEntries(qs),D=LIVE.data,O=new Set(p.origins.split(",")),T=p.dests=="ANY"?null:new Set(p.dests.split(","));
   const smin=+p.smin,smax=+p.smax,pax=+p.pax||1,ch=p.ch==null?2:+p.ch,best=new Map();
   const put=(k,v)=>{const c=best.get(k);if(!c||v.p<c.p)best.set(k,v)};
-  if(p.rt=="1"){for(const[o,d,dep,ret,pr,tr,rtr,al,du,db]of D.rt){
+  if(p.rt=="1"){for(const[o,d,dep,ret,pr,tr,rtr,al,du,db,lk]of D.rt){
       if(!O.has(o)||T&&!T.has(d)||tr>ch||rtr>ch)continue;const dd=dep.slice(0,10);if(dd<p.d1||dd>p.d2)continue;
       const rd=ret.slice(0,10),n=Math.round((Date.parse(rd)-Date.parse(dd))/864e5);if(n<smin||n>smax)continue;
-      put(o+d,{p:pr,o,d,n,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al},back:{date:rd,dep:ret.slice(11,16),dur:db,tr:rtr,al}})}}
-  else for(const[o,d,dep,pr,tr,al,du]of D.ow){
+      put(o+d,{p:pr,o,d,n,lk,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al},back:{date:rd,dep:ret.slice(11,16),dur:db,tr:rtr,al}})}}
+  else for(const[o,d,dep,pr,tr,al,du,lk]of D.ow){
       if(!O.has(o)||T&&!T.has(d)||tr>ch)continue;const dd=dep.slice(0,10);if(dd<p.d1||dd>p.d2)continue;
-      put(o+d,{p:pr,o,d,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al}})}
+      put(o+d,{p:pr,o,d,lk,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al}})}
   const info=c=>{const x=D.places[c]||[c,"",null,null];return{c,n:x[0],cc:x[1],country:cname(x[1]),lat:x[2],lon:x[3]}};
   return{results:[...best.values()].sort((a,b)=>a.p-b.p).slice(0,600).map(r=>({...r,p:r.p*pax,o:info(r.o),d:info(r.d)}))};
 }
@@ -911,7 +921,7 @@ async function initLive(){
   fillDest();chips();drawMap();
 }
 async function liveSearch(f){
-  const os=[...sel],dv=(f.dest||"").trim();let dests="ANY",any=1;
+  const os=[...sel],dv=(f.dest||"").trim();let dests="ANY",any=1,dl=null;
   if(dv&&!/^gdziekolwiek/i.test(dv)){
     any=0;let L=null;const m=dv.match(/\(([A-Z]{3})\)/)||dv.toUpperCase().match(/^([A-Z]{3})$/),low=dv.toLowerCase();
     if(m)L=[m[1]];
@@ -919,7 +929,7 @@ async function liveSearch(f){
       if(byC.length)L=byC.map(a=>a.c);
       else{const a=LIVE.airports.find(a=>(a.city||"").toLowerCase().startsWith(low)||(a.n||"").toLowerCase().startsWith(low));if(a)L=[a.c]}}
     if(!L){$("status").textContent="Brak lotów do takiego celu. Wybierz z podpowiedzi.";return}
-    dests=L.join(",")}
+    dl=L;dests=L.join(",")}
   if(!os.length){$("status").textContent="Zaznacz przynajmniej jedno lotnisko wylotu.";return}
   const id=++busy;$("status").textContent="Szukam w bazie cen…";
   const qs=new URLSearchParams({origins:os.join(","),dests,d1:f.d1,d2:f.d2,smin:f.smin,smax:f.smax,rt:f.rt?1:0,pax:f.pax,ch:f.ch});
@@ -927,10 +937,10 @@ async function liveSearch(f){
   if(id!==busy)return;
   const ap=x=>{const b=BY[x.c];return b?b:{c:x.c,n:x.n||x.c,k:x.cc||x.country,lat:x.lat??null,lon:x.lon??null}};
   const L=x=>x&&{date:parse(x.date),dep:x.dep,arr:x.arr||addMin(x.dep,x.dur),tr:x.tr,al:x.al,live:1};
-  const res=(js.results||[]).map(r=>({o:ap(r.o),d:ap(r.d),p:r.p,a:L(r.out),b:L(r.back),n:r.n}));
+  const res=(js.results||[]).map(r=>({o:ap(r.o),d:ap(r.d),p:r.p,a:L(r.out),b:L(r.back),n:r.n,lk:r.lk||""}));
   const byO={};os.forEach(c=>byO[c]=null);for(const r of res)if(!byO[r.o.c]||r.p<byO[r.o.c].p)byO[r.o.c]=r;
   let list=res;if(any){const seen=new Set();list=res.filter(r=>!seen.has(r.d.c)&&seen.add(r.d.c))}
-  last={res,list,byO,f,ds:{any}};shown=12;
+  last={res,list,byO,f,ds:{any,os,dl}};shown=12;
   $("status").textContent=res.length?`Gotowe: ${res.length} tras.`:(LIVE.data||LIVE.fares?"Brak lotów w tych datach. Poszerz daty, pobyt lub dopuść przesiadki.":"Robot jeszcze zbiera ceny – spróbuj za kilka minut.");
   try{localStorage.setItem("skadtaniej.v2",JSON.stringify({...f,oc,sel:[...sel],extra:[]}))}catch(_){}
   render();

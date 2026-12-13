@@ -91,6 +91,16 @@ def zapytaj(parametry):
     return wynik
 
 
+def link_oferty(r):
+    """Parametry konkretnej oferty z pola "link" (np. /search/WAW1512BCN2012 1?t=...), bez ścieżki."""
+    link = r.get("link") or ""
+    if "?" not in link:
+        return ""
+    q = urllib.parse.parse_qsl(link.split("?", 1)[1])
+    zostaw = [(k, v) for k, v in q if k == "t"]  # tylko identyfikator oferty, żeby pliki były lekkie
+    return urllib.parse.urlencode(zostaw)
+
+
 def zbierz_miasto(miasto, ms, dzis, ow, rt):
     for i, m in enumerate(ms):
         for r in zapytaj({"origin": miasto, "departure_at": m, "one_way": "true"}):
@@ -100,7 +110,7 @@ def zbierz_miasto(miasto, ms, dzis, ow, rt):
                 continue
             k = (o, d, dep)
             if k not in ow or r["price"] < ow[k][3]:
-                ow[k] = [o, d, dep, round(r["price"]), r.get("transfers") or 0, r.get("airline") or "", r.get("duration_to") or r.get("duration") or 0]
+                ow[k] = [o, d, dep, round(r["price"]), r.get("transfers") or 0, r.get("airline") or "", r.get("duration_to") or r.get("duration") or 0, link_oferty(r)]
         for powrot in ms[i:i + 2]:
             for r in zapytaj({"origin": miasto, "departure_at": m, "return_at": powrot, "one_way": "false"}):
                 o, d = r.get("origin_airport") or r.get("origin"), r.get("destination_airport") or r.get("destination")
@@ -110,7 +120,7 @@ def zbierz_miasto(miasto, ms, dzis, ow, rt):
                 k = (o, d, dep[:10], ret[:10])
                 if k not in rt or r["price"] < rt[k][4]:
                     rt[k] = [o, d, dep, ret, round(r["price"]), r.get("transfers") or 0, r.get("return_transfers") or 0,
-                             r.get("airline") or "", r.get("duration_to") or 0, r.get("duration_back") or 0]
+                             r.get("airline") or "", r.get("duration_to") or 0, r.get("duration_back") or 0, link_oferty(r)]
 
 
 def main():
