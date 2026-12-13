@@ -2,7 +2,7 @@ name: Ceny i strona
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # co 6 godzin
+    - cron: "17 */2 * * *"   # co 2 godziny
   workflow_dispatch:          # przycisk "Run workflow"
   push:
     branches: [main]

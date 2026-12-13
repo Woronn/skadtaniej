@@ -1,6 +1,6 @@
 # SkądTaniej – najtańsze loty z całej Europy
 
-Darmowa strona z wyszukiwarką tanich lotów z ok. 175 miast w ponad 35 krajach Europy. Działa na GitHub Pages, a robot co 6 godzin
+Darmowa strona z wyszukiwarką tanich lotów z ok. 175 miast w ponad 35 krajach Europy. Działa na GitHub Pages, a robot co 2 godziny
 pobiera nowe ceny z Travelpayouts. Twój komputer może być wyłączony.
 
 ## Jednorazowa konfiguracja (ok. 15 minut)
@@ -25,7 +25,7 @@ W tym repozytorium wejdź w **Settings**:
 
 ### 3. Pierwsze uruchomienie
 **Actions → „Ceny i strona” → Run workflow**. Po 5–10 minutach strona będzie pod adresem
-`https://TWOJA-NAZWA.github.io/skadtaniej/`. Potem odświeża się sama co 6 godzin.
+`https://TWOJA-NAZWA.github.io/skadtaniej/`. Potem odświeża się sama co 2 godziny.
 
 Jeśli coś pójdzie nie tak, kliknij czerwony krzyżyk przy uruchomieniu w zakładce Actions.
 Skopiuj komunikat błędu i wyślij go Claude'owi.
@@ -44,7 +44,7 @@ Skopiuj komunikat błędu i wyślij go Claude'owi.
 ## Co jest w środku
 - `index.html` – strona
 - `scripts/pobierz_ceny.py` – robot pobierający ceny. Na górze pliku jest lista krajów i miast wylotu (`KRAJE`). Każdy kraj zapisuje się do osobnego pliku `data/KRAJ.json`, więc strona pobiera tylko wybrany kraj.
-- `.github/workflows/ceny.yml` – harmonogram: co 6 godzin pobiera ceny i publikuje stronę
+- `.github/workflows/ceny.yml` – harmonogram: co 2 godziny pobiera ceny i publikuje stronę
 - `manifest.webmanifest`, `icon-*.png` – ikona i ustawienia „aplikacji” na telefonie
 
 ## Ważne
