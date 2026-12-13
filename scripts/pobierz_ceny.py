@@ -170,9 +170,12 @@ def main():
         r_list = sorted((x for x in rt.values() if nasze(x[0])), key=lambda x: x[4])
         if not o_list and not r_list:
             continue
+        # loty powrotne w jedną stronę (z dowolnego miejsca do naszego kraju) – do łączenia w podróż tam i z powrotem
+        cele = {x[1] for x in o_list}
+        i_list = sorted((x for x in ow.values() if nasze(x[1]) and not nasze(x[0]) and x[0] in cele), key=lambda x: x[3])
         uzyte = {x[0] for x in o_list + r_list} | {x[1] for x in o_list + r_list}
         plik = {"updated": teraz, "currency": WALUTA.upper(), "marker": MARKER, "country": kraj,
-                "places": {k: miejsca[k] for k in uzyte if k in miejsca}, "ow": o_list, "rt": r_list}
+                "places": {k: miejsca[k] for k in uzyte if k in miejsca}, "ow": o_list, "rt": r_list, "in": i_list}
         with open(os.path.join(FOLDER, f"{kraj}.json"), "w", encoding="utf-8") as f:
             json.dump(plik, f, ensure_ascii=False, separators=(",", ":"))
         wyloty = {x[0] for x in o_list + r_list if (miejsca.get(x[0]) or ["", ""])[1] == kraj}

@@ -852,7 +852,16 @@ function localQuery(qs){
   if(p.rt=="1"){for(const[o,d,dep,ret,pr,tr,rtr,al,du,db,lk]of D.rt){
       if(!O.has(o)||T&&!T.has(d)||tr>ch||rtr>ch)continue;const dd=dep.slice(0,10);if(dd<p.d1||dd>p.d2)continue;
       const rd=ret.slice(0,10),n=Math.round((Date.parse(rd)-Date.parse(dd))/864e5);if(n<smin||n>smax)continue;
-      put(o+d,{p:pr,o,d,n,lk,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al},back:{date:rd,dep:ret.slice(11,16),dur:db,tr:rtr,al}})}}
+      put(o+d,{p:pr,o,d,n,lk,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al},back:{date:rd,dep:ret.slice(11,16),dur:db,tr:rtr,al}})}
+    if(D.in&&D.in.length){  // dwa bilety w jedną stronę: tam + z powrotem
+      const back=new Map();for(const x of D.in){if(x[4]>ch)continue;const k=x[0]+">"+x[1];(back.get(k)||back.set(k,[]).get(k)).push(x)}
+      const lim=iso(add(parse(p.d2),smax));
+      for(const[o,d,dep,pr,tr,al,du]of D.ow){
+        if(!O.has(o)||T&&!T.has(d)||tr>ch)continue;const dd=dep.slice(0,10);if(dd<p.d1||dd>p.d2)continue;
+        const bl=back.get(d+">"+o);if(!bl)continue;
+        for(const[,,ret,rp,rtr,ral,rdu]of bl){const rd=ret.slice(0,10);if(rd<=dd||rd>lim)continue;
+          const n=Math.round((Date.parse(rd)-Date.parse(dd))/864e5);if(n<smin||n>smax)continue;
+          put(o+d,{p:pr+rp,o,d,n,lk:"",out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al},back:{date:rd,dep:ret.slice(11,16),dur:rdu,tr:rtr,al:ral}})}}}}
   else for(const[o,d,dep,pr,tr,al,du,lk]of D.ow){
       if(!O.has(o)||T&&!T.has(d)||tr>ch)continue;const dd=dep.slice(0,10);if(dd<p.d1||dd>p.d2)continue;
       put(o+d,{p:pr,o,d,lk,out:{date:dd,dep:dep.slice(11,16),dur:du,tr,al}})}
