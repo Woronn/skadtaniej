@@ -37,6 +37,8 @@ DODATKOWE = {"PL": "BER PRG VIE VNO KUN BTS OSR"}
 MIESIACE = 6
 WALUTA = "pln"
 API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
+LATEST = "https://api.travelpayouts.com/aviasales/v3/get_latest_prices"  # podaje, kiedy cenę znaleziono (found_at)
+MAX_WIEK_H = 48  # pokazuj tylko ceny znalezione w ciągu ostatnich 48 godzin
 DANE = "https://api.travelpayouts.com/data/en/"
 TOKEN = os.environ.get("TP_TOKEN", "").strip()
 MARKER = os.environ.get("TP_MARKER", "").strip() or "821332"  # Twój numer partnera (ID) Travelpayouts
@@ -91,6 +93,52 @@ def zapytaj(parametry):
     return wynik
 
 
+def czas(s):
+    """found_at -> datetime UTC (brak strefy = UTC)."""
+    try:
+        d = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except Exception:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def swiezosc(miasto, ms):
+    """Mapa (miasto_z, miasto_do, data_wylotu, data_powrotu) -> (kiedy znaleziono, cena)."""
+    mapa = {}
+    for m in ms:
+        for jedna in ("true", "false"):
+            for strona in range(1, 4):
+                p = {"origin": miasto, "beginning_of_period": f"{m}-01", "period_type": "month", "one_way": jedna,
+                     "currency": WALUTA, "sorting": "price", "show_to_affiliates": "false", "limit": 1000,
+                     "page": strona, "market": "pl"}
+                dane = pobierz(LATEST + "?" + urllib.parse.urlencode(p), {"X-Access-Token": TOKEN})
+                time.sleep(0.15)
+                rekordy = (dane or {}).get("data") or []
+                for r in rekordy:
+                    kiedy = czas(r.get("found_at"))
+                    if not kiedy or r.get("value") is None:
+                        continue
+                    k = (r.get("origin"), r.get("destination"), str(r.get("depart_date") or "")[:10],
+                         str(r.get("return_date") or "")[:10] if jedna == "false" else "")
+                    if k not in mapa or kiedy > mapa[k][0]:
+                        mapa[k] = (kiedy, r["value"])
+                if len(rekordy) < 1000:
+                    break
+    return mapa
+
+
+def znalezione(r, mapa, cena, powrot=""):
+    """Kiedy znaleziono tę cenę (ISO, UTC) albo "" gdy nie wiadomo / cena nieaktualna."""
+    k = (r.get("origin"), r.get("destination"), (r.get("departure_at") or "")[:10], powrot)
+    x = mapa.get(k)
+    if not x:
+        return ""
+    kiedy, wartosc = x
+    if cena < 0.9 * wartosc:   # świeża najniższa cena jest wyraźnie wyższa -> nasza tania już nieaktualna
+        return ""
+    return kiedy.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+
+
 def link_oferty(r):
     """Parametry konkretnej oferty z pola "link" (np. /search/WAW1512BCN2012 1?t=...), bez ścieżki."""
     link = r.get("link") or ""
@@ -102,6 +150,7 @@ def link_oferty(r):
 
 
 def zbierz_miasto(miasto, ms, dzis, ow, rt):
+    mapa = swiezosc(miasto, ms)
     for i, m in enumerate(ms):
         for r in zapytaj({"origin": miasto, "departure_at": m, "one_way": "true"}):
             o, d = r.get("origin_airport") or r.get("origin"), r.get("destination_airport") or r.get("destination")
@@ -110,7 +159,7 @@ def zbierz_miasto(miasto, ms, dzis, ow, rt):
                 continue
             k = (o, d, dep)
             if k not in ow or r["price"] < ow[k][3]:
-                ow[k] = [o, d, dep, round(r["price"]), r.get("transfers") or 0, r.get("airline") or "", r.get("duration_to") or r.get("duration") or 0, link_oferty(r)]
+                ow[k] = [o, d, dep, round(r["price"]), r.get("transfers") or 0, r.get("airline") or "", r.get("duration_to") or r.get("duration") or 0, link_oferty(r), znalezione(r, mapa, r["price"])]
         for powrot in ms[i:i + 2]:
             for r in zapytaj({"origin": miasto, "departure_at": m, "return_at": powrot, "one_way": "false"}):
                 o, d = r.get("origin_airport") or r.get("origin"), r.get("destination_airport") or r.get("destination")
@@ -120,7 +169,7 @@ def zbierz_miasto(miasto, ms, dzis, ow, rt):
                 k = (o, d, dep[:10], ret[:10])
                 if k not in rt or r["price"] < rt[k][4]:
                     rt[k] = [o, d, dep, ret, round(r["price"]), r.get("transfers") or 0, r.get("return_transfers") or 0,
-                             r.get("airline") or "", r.get("duration_to") or 0, r.get("duration_back") or 0, link_oferty(r)]
+                             r.get("airline") or "", r.get("duration_to") or 0, r.get("duration_back") or 0, link_oferty(r), znalezione(r, mapa, r["price"], ret[:10])]
 
 
 def main():
@@ -142,6 +191,24 @@ def main():
         print(f"[{n}/{len(miasta)}] {miasto}: razem {len(ow)} + {len(rt)} cen, {int(time.time() - start)} s", flush=True)
     if not ow and not rt:
         sys.exit("Nie pobrano żadnych cen – zostawiam poprzednie dane bez zmian.")
+
+    # 1b) tylko świeże ceny (znalezione w ostatnich MAX_WIEK_H godzinach)
+    teraz_dt = datetime.now(timezone.utc)
+
+    def swieze(found):
+        k = czas(found) if found else None
+        return bool(k) and (teraz_dt - k).total_seconds() <= MAX_WIEK_H * 3600
+    n_ow = sum(1 for x in ow.values() if swieze(x[8]))
+    n_rt = sum(1 for x in rt.values() if swieze(x[11]))
+    udzial = (n_ow + n_rt) / max(1, len(ow) + len(rt))
+    print(f"Świeże ceny (do {MAX_WIEK_H} h): {n_ow} z {len(ow)} w jedną stronę, {n_rt} z {len(rt)} tam i z powrotem ({udzial:.0%})")
+    if udzial >= 0.03:
+        ow = {k: x for k, x in ow.items() if swieze(x[8])}
+        rt = {k: x for k, x in rt.items() if swieze(x[11])}
+        filtr = True
+    else:
+        print("UWAGA: za mało cen z datą znalezienia – nie filtruję (zostawiam wszystkie ceny).")
+        filtr = False
 
     # 2) nazwy, kraje i współrzędne lotnisk/miast
     kody = {x[0] for x in ow.values()} | {x[1] for x in ow.values()} | {x[0] for x in rt.values()} | {x[1] for x in rt.values()}
@@ -175,7 +242,8 @@ def main():
         i_list = sorted((x for x in ow.values() if nasze(x[1]) and not nasze(x[0]) and x[0] in cele), key=lambda x: x[3])
         uzyte = {x[0] for x in o_list + r_list} | {x[1] for x in o_list + r_list}
         plik = {"updated": teraz, "currency": WALUTA.upper(), "marker": MARKER, "country": kraj,
-                "places": {k: miejsca[k] for k in uzyte if k in miejsca}, "ow": o_list, "rt": r_list, "in": i_list}
+                "places": {k: miejsca[k] for k in uzyte if k in miejsca}, "ow": o_list, "rt": r_list, "in": i_list,
+                "max_age_h": MAX_WIEK_H if filtr else 0}
         with open(os.path.join(FOLDER, f"{kraj}.json"), "w", encoding="utf-8") as f:
             json.dump(plik, f, ensure_ascii=False, separators=(",", ":"))
         wyloty = {x[0] for x in o_list + r_list if (miejsca.get(x[0]) or ["", ""])[1] == kraj}
