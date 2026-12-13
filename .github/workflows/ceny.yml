@@ -25,7 +25,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Weź ceny z działającej strony (szybka publikacja po zmianie wyglądu)
+        id: reuse
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          mkdir -p data
+          base="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/data"
+          curl -fsSL "$base/index.json" -o data/index.json
+          for c in $(python3 -c "import json;print(' '.join(json.load(open('data/index.json'))['countries']))"); do
+            curl -fsSL "$base/$c.json" -o "data/$c.json"
+          done
+
       - name: Pobierz ceny z Travelpayouts
+        if: github.event_name != 'push' || steps.reuse.outcome != 'success'
         continue-on-error: true   # bez tokena strona i tak się opublikuje (z cenami przykładowymi)
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
