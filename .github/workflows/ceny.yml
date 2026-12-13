@@ -48,7 +48,8 @@ jobs:
       - name: Przygotuj stronę
         run: |
           mkdir -p _site/data
-          cp index.html manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png _site/
+          cp index.html manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png og.png robots.txt sitemap.xml _site/
+          cp google*.html _site/ 2>/dev/null || true
           cp data/*.json _site/data/ 2>/dev/null || true
 
       - uses: actions/configure-pages@v5
