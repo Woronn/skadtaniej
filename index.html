@@ -875,7 +875,14 @@ async function query(qs){
   if(LIVE.data)return localQuery(qs);
   return await(await fetch("api/search?"+qs,{cache:"no-store"})).json();
 }
-async function getJSON(u){try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)return await r.json()}catch(_){}return null}
+async function getJSON(u){
+  // czasem serwer oddaje pusty plik – próbujemy kilka razy, z innym adresem (omija zepsutą pamięć podręczną)
+  for(let i=0;i<4;i++){
+    try{const r=await fetch(i?u+(u.includes("?")?"&":"?")+"r="+Date.now()+i:u,{cache:i?"reload":"no-cache"});
+      if(r.ok){const t=await r.text();if(t&&t.length>2)return JSON.parse(t)}}catch(_){}
+    await new Promise(z=>setTimeout(z,300*i))}
+  return null}
+const KRAJE_ZAPAS="PL DE GB IE FR ES PT IT NL BE LU CH AT CZ SK HU LT LV EE DK SE NO FI IS GR CY MT HR SI RS BA ME AL MK XK BG RO MD TR".split(" ");
 function setupStatic(data,cc){
   const pl=data.places,orig=[...new Set([...data.ow.map(x=>x[0]),...data.rt.map(x=>x[0])])];
   const ap=c=>{const b=BY[c],x=pl[c];if(b)return b;return{c,n:x?x[0]:c,k:x?x[1]:"",lat:x?x[2]:null,lon:x?x[3]:null}};
@@ -903,7 +910,8 @@ async function loadCountry(cc,keepSel){
 async function initLive(){
   if(location.protocol=="file:")return;
   $("status").textContent="Ładuję ceny…";
-  const idx=await getJSON("data/index.json");
+  let idx=await getJSON("data/index.json");
+  if(!(idx&&idx.countries&&Object.keys(idx.countries).length))idx={countries:Object.fromEntries(KRAJE_ZAPAS.map(k=>[k,{}]))};  // zapasowa lista krajów
   if(idx&&idx.countries&&Object.keys(idx.countries).length){
     const list=Object.keys(idx.countries).sort((a,b)=>cname(a).localeCompare(cname(b),"pl"));
     const want=new URLSearchParams(location.search).get("kraj")||oc;

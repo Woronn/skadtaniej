@@ -32,10 +32,12 @@ jobs:
         run: |
           mkdir -p data
           base="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/data"
-          curl -fsSL "https://skadtaniej.pl/data/index.json" -o data/index.json && base="https://skadtaniej.pl/data" || curl -fsSL "$base/index.json" -o data/index.json
+          curl -fsSL "https://skadtaniej.pl/data/index.json?r=$RANDOM" -o data/index.json && base="https://skadtaniej.pl/data" || curl -fsSL "$base/index.json" -o data/index.json
           for c in $(python3 -c "import json;print(' '.join(json.load(open('data/index.json'))['countries']))"); do
-            curl -fsSL "$base/$c.json" -o "data/$c.json"
+            curl -fsSL "$base/$c.json?r=$RANDOM" -o "data/$c.json"
           done
+          # pusty albo uszkodzony plik = nie używaj, niech robot pobierze ceny od nowa
+          python3 -c "import json,glob,sys; [json.load(open(f)) for f in glob.glob('data/*.json')]; sys.exit(0 if len(glob.glob('data/*.json'))>1 else 1)"
 
       - name: Pobierz ceny z Travelpayouts
         if: github.event_name != 'push' || steps.reuse.outcome != 'success'
