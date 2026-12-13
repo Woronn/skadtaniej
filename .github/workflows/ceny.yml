@@ -45,6 +45,13 @@ jobs:
           TP_MARKER: ${{ vars.TP_MARKER }}
         run: python3 scripts/pobierz_ceny.py
 
+      - name: Sprawdź pliki z cenami
+        continue-on-error: true
+        run: |
+          for f in data/*.json; do
+            node -e "const t=require('fs').readFileSync('$f','utf8');try{const d=JSON.parse(t);console.log('$f OK',t.length,Object.keys(d).join(','))}catch(e){console.log('$f BŁĄD',e.message);const m=/position (\d+)/.exec(e.message);if(m)console.log(JSON.stringify(t.slice(Math.max(0,+m[1]-80),+m[1]+80)))}"
+          done
+
       - name: Przygotuj stronę
         run: |
           mkdir -p _site/data
