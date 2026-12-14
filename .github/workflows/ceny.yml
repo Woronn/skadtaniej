@@ -36,6 +36,7 @@ jobs:
           for c in $(python3 -c "import json;print(' '.join(json.load(open('data/index.json'))['countries']))"); do
             curl -fsSL "$base/$c.json?r=$RANDOM" -o "data/$c.json"
           done
+          curl -fsSL "$base/auta.json?r=$RANDOM" -o data/auta.json || rm -f data/auta.json
           # pusty albo uszkodzony plik = nie używaj, niech robot pobierze ceny od nowa
           python3 -c "import json,glob,sys; [json.load(open(f)) for f in glob.glob('data/*.json')]; sys.exit(0 if len(glob.glob('data/*.json'))>1 else 1)"
 
@@ -46,6 +47,10 @@ jobs:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
           TP_MARKER: ${{ vars.TP_MARKER }}
         run: python3 scripts/pobierz_ceny.py
+
+      - name: Lotniska z wynajmem aut (GetRentacar)
+        continue-on-error: true
+        run: '[ -s data/auta.json ] || python3 scripts/auta.py'
 
       - name: Sprawdź pliki z cenami
         continue-on-error: true

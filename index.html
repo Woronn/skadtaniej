@@ -641,7 +641,7 @@ function legTxt(L){
   return `${fmtD(L.date)}, ${hm(dep)}–${hm(arr)}`+(L.pl.via.length?` <span class="tag">przez ${L.pl.via.map(h=>h.c).join(", ")}</span>`:` <span class="tag">bezpośredni</span>`);
 }
 // ---- linki partnerskie (uzupełnij po wygenerowaniu linku w Travelpayouts: długi link tp.media/r?...&u=...)
-const AFF={hotel:"",kiwi:true,wl:"https://loty.skadtaniej.pl"};  // White Label: wl ustawione  // kiwi:true po akceptacji programu Kiwi.com w Travelpayouts
+const AFF={hotel:"",kiwi:true,wl:"https://loty.skadtaniej.pl",car:"https://tp.media/r?campaign_id=222&marker=821332&p=5996&trs=616750&u="};  // car: GetRentacar.com (10%)  // White Label: wl ustawione  // kiwi:true po akceptacji programu Kiwi.com w Travelpayouts
 function affWrap(tpl,url){if(!tpl)return url;try{const u=new URL(tpl);if(!u.searchParams.has("u"))return url;u.searchParams.set("u",url);return u.toString()}catch(_){return url}}
 function hotelA(r,f){
   if(!r||!r.d||!r.a)return"";
@@ -650,7 +650,18 @@ function hotelA(r,f){
   const url=affWrap(AFF.hotel,"https://www.booking.com/searchresults.pl.html?"+q);
   return `<a href="${esc(url)}" target="_blank" rel="noopener">Nocleg: ${esc(city)}</a>`;
 }
-function links(r,f){return linksBase(r,f).replace(/<\/div>$/,hotelA(r,f)+"</div>")}
+let AUTA=null;  // data/auta.json: lotniska i kraje z wynajmem aut w GetRentacar
+const AUTA_KRAJ={ES:"spain",IT:"italy",PT:"portugal",GR:"greece",TR:"turkey",HR:"croatia",CY:"cyprus",MT:"malta",FR:"france",DE:"germany",GB:"united-kingdom",AL:"albania",ME:"montenegro",BG:"bulgaria",RO:"romania",GE:"georgia",AM:"armenia",AZ:"azerbaijan",MA:"morocco",TN:"tunisia",EG:"egypt",AE:"united-arab-emirates",TH:"thailand",ID:"indonesia",VN:"vietnam",MY:"malaysia",LK:"sri-lanka",IL:"israel",CZ:"czechia",AT:"austria",CH:"switzerland",SE:"sweden",SI:"slovenia",RS:"serbia",BA:"bosnia-and-herzegovina",MK:"north-macedonia",XK:"kosovo",MD:"moldova",MC:"monaco",GI:"gibraltar",EE:"estonia",LV:"latvia",LT:"lithuania",PL:"poland",US:"united-states",MX:"mexico",DO:"dominican-republic",BR:"brazil",KZ:"kazakhstan",UZ:"uzbekistan",KG:"kyrgyzstan",IN:"india",PH:"philippines",SG:"singapore",AU:"australia",NZ:"new-zealand",ZA:"south-africa",KE:"kenya",TZ:"tanzania",SC:"seychelles",CN:"china",KH:"cambodia",CL:"chile",CO:"colombia",PE:"peru",EC:"ecuador"};
+function carA(r){
+  if(!AFF.car||!AUTA||!r||!r.d)return"";
+  let path=(AUTA.a||{})[r.d.c];
+  if(!path){const k=AUTA_KRAJ[r.d.k];if(k&&(AUTA.c||[]).includes(k))path=k}
+  if(!path)return"";
+  const url=AFF.car+encodeURIComponent(`https://getrentacar.com/pl/${path}?currency=PLN`);
+  const city=(r.d.n||"").replace(/ (Chopin|Modlin|Płd\.|Płn\.)$/,"");
+  return `<a href="${esc(url)}" target="_blank" rel="noopener">Auto: ${esc(city)}</a>`;
+}
+function links(r,f){return linksBase(r,f).replace(/<\/div>$/,carA(r)+hotelA(r,f)+"</div>")}
 function linksBase(r,f){
   const o=r.o.c,d=r.d.c,a=iso(r.a.date),b=r.b?iso(r.b.date):"";
   const q=`Flights from ${o} to ${d} on ${a}`+(b?` through ${b}`:" one way");
@@ -681,6 +692,7 @@ function liveBtn(f,ds){
   return `<div class="links"><a class="p" href="${esc(u)}" target="_blank" rel="noopener">Sprawdź na żywo</a></div>`;
 }
 
+window.rerender=()=>{try{render()}catch(_){}};
 function render(){
   const{res,list,byO,f,ds}=last;
   if(!res.length){
@@ -910,6 +922,7 @@ async function loadCountry(cc,keepSel){
 async function initLive(){
   if(location.protocol=="file:")return;
   $("status").textContent="Ładuję ceny…";
+  getJSON("data/auta.json").then(x=>{if(x&&x.a){AUTA=x;if(typeof last!=="undefined"&&last&&window.rerender)window.rerender()}});
   let idx=await getJSON("data/index.json");
   if(!(idx&&idx.countries&&Object.keys(idx.countries).length))idx={countries:Object.fromEntries(KRAJE_ZAPAS.map(k=>[k,{}]))};  // zapasowa lista krajów
   if(idx&&idx.countries&&Object.keys(idx.countries).length){
