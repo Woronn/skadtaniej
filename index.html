@@ -661,7 +661,7 @@ function linksBase(r,f){
     const av=`https://www.aviasales.com/search/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`+(LIVE.data.marker?`?marker=${encodeURIComponent(LIVE.data.marker)}`:"");
     if(AFF.wl){const wl=`${AFF.wl}/flights/${o}${dm(a)}${d}${b?dm(b):""}${f.pax}`+(r.lk&&f.pax==1?"?"+r.lk:""),kq=new URLSearchParams({from:o,to:d,departure:a,currency:(f.cur||"PLN").toLowerCase(),lang:"pl",adults:f.pax||1});if(b)kq.set("return",b);
       const kw=`https://c111.travelpayouts.com/click?shmarker=${encodeURIComponent(LIVE.data.marker||"821332")}.skadtaniej&promo_id=3791&source_type=customlink&type=click&custom_url=${encodeURIComponent("https://www.kiwi.com/deep?"+kq)}`;
-      return `<div class="links"><a class="p" href="${esc(wl)}" target="_blank" rel="noopener">Kup bilet</a><a href="${esc(kw)}" target="_blank" rel="noopener">Kiwi.com</a></div>`}
+      return `<div class="links"><a class="p" href="${esc(kw)}" target="_blank" rel="noopener">Kup na Kiwi.com</a><a href="${esc(wl)}" target="_blank" rel="noopener">Porównaj ceny</a></div>`}
     if(AFF.kiwi){const mk=LIVE.data.marker||"821332",kq=new URLSearchParams({from:o,to:d,departure:a});if(b)kq.set("return",b);kq.set("currency",(f.cur||"PLN").toLowerCase());kq.set("lang","pl");kq.set("adults",f.pax||1);
       const kw=`https://c111.travelpayouts.com/click?shmarker=${encodeURIComponent(mk)}.skadtaniej&promo_id=3791&source_type=customlink&type=click&custom_url=${encodeURIComponent("https://www.kiwi.com/deep?"+kq)}`;
       return `<div class="links"><a class="p" href="${esc(kw)}" target="_blank" rel="noopener">Kup bilet (Kiwi.com)</a><a href="${esc(av)}" target="_blank" rel="noopener">Aviasales</a></div>`}
@@ -689,7 +689,7 @@ function render(){
   const b=res[0];
   $("best").innerHTML=`<div class="kick">Najtańszy wylot · ${esc(cname(b.o.k))} → ${esc(cname(b.d.k))}</div><h2>${esc(b.o.n)} → ${esc(b.d.n)}</h2>
    <div class="price">${OD()}${money(b.p)}</div>
-   ${LIVE&&LIVE.data?`<div class="pnote">Cena orientacyjna – pokazujemy tylko ceny znalezione w ostatnich 48 godzinach. Aktualną cenę zobaczysz po kliknięciu „Kup bilet”. Nie sprzedajemy biletów – płacisz bezpośrednio u przewoźnika lub biura.</div>`:""}
+   ${LIVE&&LIVE.data?`<div class="pnote">Cena orientacyjna – pokazujemy tylko ceny znalezione w ostatnich 48 godzinach. Aktualną cenę zobaczysz po kliknięciu przycisku. Nie sprzedajemy biletów – płacisz bezpośrednio u przewoźnika lub biura.</div>`:""}
    <div class="meta">${f.rt?`Tam: ${legTxt(b.a)}<br>Powrót: ${legTxt(b.b)} · ${b.n} ${nights(b.n)}`:legTxt(b.a)}<br>${f.pax} ${f.pax==1?"osoba":"os."} · ${esc(cname(b.d.k))} · ${b.fa?`<b>${ageTxt(b.fa)}</b>`:PN()}</div>
    ${links(b,f)}`;
   const os=Object.entries(byO).sort((x,y)=>(x[1]?x[1].p:1e12)-(y[1]?y[1].p:1e12));
