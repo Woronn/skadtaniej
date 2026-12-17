@@ -66,6 +66,10 @@ jobs:
           cp google*.html _site/ 2>/dev/null || true
           cp data/*.json _site/data/ 2>/dev/null || true
 
+      - name: Strony pod Google (tanie loty z… / do…)
+        continue-on-error: true
+        run: python3 scripts/strony.py _site
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
