@@ -75,6 +75,13 @@ jobs:
         with:
           path: _site
       - id: deploy
+        continue-on-error: true   # GitHub czasem chwilowo nie widzi paczki – wtedy próbujemy jeszcze raz
+        uses: actions/deploy-pages@v4
+      - name: Odczekaj przed ponowną publikacją
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Podtrzymaj harmonogram (GitHub wyłącza go po 60 dniach bez zmian)
